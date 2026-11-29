@@ -198,6 +198,8 @@ UPDATES = {
     "upd-2026-11-27-brackets": "2026-11-27-brackets.png",   # the bridge's foot over the aluminum brackets in the hull rim (screenshot crop, upscaled to 1600)
     "upd-2026-11-27-stern": "2026-11-27-stern.png",         # the arch from behind (screenshot crop, upscaled to 1600)
     "upd-2026-11-27-lid": "2026-11-27-lid.png",             # a hull lid's corner from underneath: lip, gasket groove, lowered middle (screenshot crop, upscaled to 1600)
+    "upd-2026-12-04-drive": "2026-12-04-drive.png",         # Kyle's drive part (Boat V2.1 Prop System) from behind: belt plate, motor mount, toroidal prop (three.js render of its bodies, 2400 px)
+    "upd-2026-12-04-side": "2026-12-04-side.png",           # the same drive from the side (three.js render, 2400 px)
 }
 for slug, name in UPDATES.items():
     if ONLY and slug not in ONLY:
