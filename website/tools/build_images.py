@@ -198,6 +198,11 @@ UPDATES = {
     "upd-2026-11-27-brackets": "2026-11-27-brackets.png",   # the bridge's foot over the aluminum brackets in the hull rim (screenshot crop, upscaled to 1600)
     "upd-2026-11-27-stern": "2026-11-27-stern.png",         # the arch from behind (screenshot crop, upscaled to 1600)
     "upd-2026-11-27-lid": "2026-11-27-lid.png",             # a hull lid's corner from underneath: lip, gasket groove, lowered middle (screenshot crop, upscaled to 1600)
+    "upd-2026-12-04-surface": "2026-12-04-surface.png",         # Kyle's Flow Simulation hull run, 1.25 m/s: water surface (isosurface) coloured by Velocity Y (screenshot)
+    "upd-2026-12-04-surface-wide": "2026-12-04-surface-wide.png", # the same isosurface from further out, with the legend (screenshot, Flow toolbar removed)
+    "upd-2026-12-04-flow": "2026-12-04-flow.png",               # flow trajectories past the hull, Velocity Y (screenshot, Flow toolbar removed)
+    "upd-2026-12-04-cut-hull": "2026-12-04-cut-hull.png",       # cut plot at the waterline (Plane9) around the hull, Velocity Y (screenshot, toolbar removed, upscaled to 1600)
+    "upd-2026-12-04-cut-prop": "2026-12-04-cut-prop.png",       # cut plot at the prop shaft's depth, Velocity Y (screenshot, toolbar removed, upscaled to 1600)
 }
 for slug, name in UPDATES.items():
     if ONLY and slug not in ONLY:
