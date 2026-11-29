@@ -25,13 +25,13 @@ HOW WEEKLY UPDATES WORK (anyone on the team, or a Claude Code session)
 
 ## Week ending Dec 4, 2026
 
-This week we modeled the boat's drive in SolidWorks, the motor, belt and prop that push each hull, and started test runs of CFD on it. CFD (computational fluid dynamics) simulates the water flowing past it on a computer, so we can see how much push the drive makes and how much power it takes before we print and build it. The test runs model just one hull and its drive at 2.4 knots (1.25 m/s), with the prop turning and with it stopped, to check the setup before we simulate the whole boat.
+This week we modeled the boat's drive in SolidWorks, the motor, belt and prop that push each hull, and started test runs of CFD on it. CFD (computational fluid dynamics) simulates the water flowing past it on a computer, so we can see how much push the drive makes and how much power it takes before we print and build it. The test runs model just one hull and its drive at 2.4 knots (1.25 m/s), with the prop stopped and turning at two speeds, to check the setup before we simulate the whole boat.
 
 ![Our drive in SolidWorks, seen from behind: the motor mount on deck, the white plate that carries the belt down the back of the hull, and the three-loop toroidal prop at the bottom. The dark parts are 3D printed.](img/upd-2026-12-04-drive-1600.jpg)
 ![A CFD test run of one hull at 2.4 knots: the simulated water's surface, coloured by how fast the water moves past the boat. Green is about the boat's own speed, and yellow and orange is water the hull slows down.](img/upd-2026-12-04-surface-1600.jpg)
 ![The same test run: simulated paths of the water and air flowing past the hull and its drive](img/upd-2026-12-04-flow-1600.jpg)
 
-- Modeled the drive in SolidWorks and ran CFD test runs of one hull with its drive at 2.4 knots, prop turning and stopped.
+- Modeled the drive in SolidWorks and ran CFD test runs of one hull with its drive at 2.4 knots, prop stopped and at two speeds.
 
 ## Week ending Nov 27, 2026
 
