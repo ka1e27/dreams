@@ -199,16 +199,10 @@ UPDATES = {
     "upd-2026-11-27-stern": "2026-11-27-stern.png",         # the arch from behind (screenshot crop, upscaled to 1600)
     "upd-2026-11-27-lid": "2026-11-27-lid.png",             # a hull lid's corner from underneath: lip, gasket groove, lowered middle (screenshot crop, upscaled to 1600)
     "upd-2026-12-04-surface": "2026-12-04-surface.png",         # Kyle's Flow Simulation hull run, 1.25 m/s: water surface (isosurface) coloured by Velocity Y (screenshot)
-    "upd-2026-12-04-surface-wide": "2026-12-04-surface-wide.png", # the same isosurface from further out, with the legend (screenshot, Flow toolbar removed)
     "upd-2026-12-04-flow": "2026-12-04-flow.png",               # flow trajectories past the hull, Velocity Y (screenshot, Flow toolbar removed)
-    "upd-2026-12-04-cut-hull": "2026-12-04-cut-hull.png",       # cut plot at the waterline (Plane9) around the hull, Velocity Y (screenshot, toolbar removed, upscaled to 1600)
     "upd-2026-12-04-cut-prop": "2026-12-04-cut-prop.png",       # cut plot at the prop shaft's depth, Velocity Y (screenshot, toolbar removed, upscaled to 1600)
     "upd-2026-12-04-drive": "2026-12-04-drive.png",               # Kyle's drive part (Boat V2.1 Prop System) from behind: belt plate, motor mount, toroidal prop (three.js render of its bodies, 2400 px)
     "upd-2026-12-04-side": "2026-12-04-side.png",                 # the same drive from the side (three.js render, 2400 px)
-    "upd-2026-12-04-stopped-surface": "2026-12-04-stopped-surface.png",   # the same hull run with the prop stopped (0 rad/s): water surface, Velocity Y (screenshot, toolbar removed)
-    "upd-2026-12-04-stopped-flow": "2026-12-04-stopped-flow.png",         # prop stopped: flow trajectories (screenshot, toolbar removed)
-    "upd-2026-12-04-stopped-cut-hull": "2026-12-04-stopped-cut-hull.png", # prop stopped: waterline cut plot (screenshot, toolbar removed, upscaled to 1600)
-    "upd-2026-12-04-stopped-cut-prop": "2026-12-04-stopped-cut-prop.png", # prop stopped: prop-shaft cut plot (screenshot, toolbar removed, upscaled to 1600)
 }
 for slug, name in UPDATES.items():
     if ONLY and slug not in ONLY:
