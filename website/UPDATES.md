@@ -25,13 +25,13 @@ HOW WEEKLY UPDATES WORK (anyone on the team, or a Claude Code session)
 
 ## Week ending Dec 4, 2026
 
-This week we modeled the boat's drive in SolidWorks, the motor, belt and prop that push each hull, and started running CFD on it. CFD (computational fluid dynamics) simulates the water flowing past it on a computer, so we can see how much push the drive makes and how much power it takes before we print and build it. Our first runs model one hull and its drive at 2.4 knots (1.25 m/s), with the prop turning and with it stopped, including the water's surface and the waves the hull makes.
+This week we modeled the boat's drive in SolidWorks, the motor, belt and prop that push each hull, and started test runs of CFD on it. CFD (computational fluid dynamics) simulates the water flowing past it on a computer, so we can see how much push the drive makes and how much power it takes before we print and build it. The test runs model just one hull and its drive at 2.4 knots (1.25 m/s), with the prop turning and with it stopped, to check the setup before we simulate the whole boat.
 
-![The water's surface around one hull at 2.4 knots in our simulation, coloured by how fast the water moves past the boat: green is about the boat's own speed, yellow and orange is water the hull slows down, like the wake behind its stern](img/upd-2026-12-04-surface-1600.jpg)
-![Simulated paths of the water and air flowing past the hull and its drive, coloured the same way](img/upd-2026-12-04-flow-1600.jpg)
-![A flat cut through the simulated water at the waterline, seen from above: the yellow band around the hull is water it slows down, trailing behind it as its wake](img/upd-2026-12-04-cut-hull-1600.jpg)
+![Our drive in SolidWorks, seen from behind: the motor mount on deck, the white plate that carries the belt down the back of the hull, and the three-loop toroidal prop at the bottom. The dark parts are 3D printed.](img/upd-2026-12-04-drive-1600.jpg)
+![A CFD test run of one hull at 2.4 knots: the simulated water's surface, coloured by how fast the water moves past the boat. Green is about the boat's own speed, and yellow and orange is water the hull slows down.](img/upd-2026-12-04-surface-1600.jpg)
+![The same test run: simulated paths of the water and air flowing past the hull and its drive](img/upd-2026-12-04-flow-1600.jpg)
 
-- Modeled the drive in SolidWorks and started running CFD on it: one hull with its drive at 2.4 knots, prop turning and stopped.
+- Modeled the drive in SolidWorks and ran CFD test runs of one hull with its drive at 2.4 knots, prop turning and stopped.
 
 ## Week ending Nov 27, 2026
 
