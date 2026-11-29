@@ -25,9 +25,13 @@ HOW WEEKLY UPDATES WORK (anyone on the team, or a Claude Code session)
 
 ## Week ending Dec 4, 2026
 
-This week we started running CFD on the boat's drive, the motor, belt and prop that push each hull. CFD (computational fluid dynamics) simulates the water flowing past it on a computer, so we can see how much push the drive makes and how much power it takes before we print and build it.
+This week we started running CFD on the boat's drive, the motor, belt and prop that push each hull. CFD (computational fluid dynamics) simulates the water flowing past it on a computer, so we can see how much push the drive makes and how much power it takes before we print and build it. Our first runs model one hull and its drive at 2.4 knots (1.25 m/s) with the prop turning, including the water's surface and the waves the hull makes.
 
-- Started running CFD on the drive.
+![The water's surface around one hull at 2.4 knots in our simulation, coloured by how fast the water moves past the boat: green is about the boat's own speed, yellow and orange is water the hull slows down, like the wake behind its stern](img/upd-2026-12-04-surface-1600.jpg)
+![Simulated paths of the water and air flowing past the hull and its drive, coloured the same way](img/upd-2026-12-04-flow-1600.jpg)
+![A flat cut through the simulated water at the waterline, seen from above: the yellow band around the hull is water it slows down, trailing behind it as its wake](img/upd-2026-12-04-cut-hull-1600.jpg)
+
+- Started running CFD on the drive: one hull with its drive at 2.4 knots.
 
 ## Week ending Nov 27, 2026
 
