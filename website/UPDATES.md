@@ -25,12 +25,9 @@ HOW WEEKLY UPDATES WORK (anyone on the team, or a Claude Code session)
 
 ## Week ending Dec 4, 2026
 
-This week we modeled the boat's drive in SolidWorks. Each hull gets its own: a motor on deck, out of the water, turns the prop through a toothed belt that runs down a plate on the back of the hull. The prop is the toroidal design we've been testing in computer simulations of the water flow (CFD). A toroidal prop's blades loop back to the hub instead of ending in tips, and ours has three of them.
+This week we started running CFD on the boat's drive, the motor, belt and prop that push each hull. CFD (computational fluid dynamics) simulates the water flowing past it on a computer, so we can see how much push the drive makes and how much power it takes before we print and build it.
 
-![Our drive in SolidWorks, seen from behind: the motor mount on deck, the white plate that carries the belt down the back of the hull, and the three-loop toroidal prop at the bottom. The dark parts are 3D printed.](img/upd-2026-12-04-drive-1600.jpg)
-![The same drive from the side: the motor mount on deck, the plate down the back of the hull, and the prop behind the pod at the bottom](img/upd-2026-12-04-side-1600.jpg)
-
-- Modeled the drive in SolidWorks: a motor on deck turns a three-loop toroidal prop through a toothed belt that halves its speed, with every part but the plate and the pulleys 3D printed. Renders are now on the Boat page.
+- Started running CFD on the drive.
 
 ## Week ending Nov 27, 2026
 

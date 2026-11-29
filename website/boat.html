@@ -112,20 +112,7 @@
           <article class="bx-card" id="bx-card" aria-live="polite"></article>
         </div>
       </div>
-      <p class="bx-note">From our SolidWorks model, exported 27&nbsp;Nov&nbsp;2026. Not in this model yet: the drives (modeled separately, below), the electronics and batteries, the sensor pod, the depth sonar and the antennas.</p>
-    </div>
-    <div class="wrap boat-grid" id="drive" style="align-items:start;margin-top:48px">
-      <div class="reveal" style="display:grid;gap:16px">
-        <figure class="panel" style="padding:0;background:#EEF1F3"><picture><source type="image/webp" srcset="img/upd-2026-12-04-side-900.webp 900w, img/upd-2026-12-04-side-1600.webp 1600w" sizes="(max-width: 1020px) 100vw, 680px"><img src="img/upd-2026-12-04-side-1600.jpg" alt="Side view of the drive in our SolidWorks model: the motor mount on deck, the white plate down the back of the hull, and the three-loop toroidal prop behind the pod at the bottom" width="1600" height="1067" loading="lazy"></picture></figure>
-        <figure class="panel" style="padding:0;background:#EEF1F3"><picture><source type="image/webp" srcset="img/upd-2026-12-04-drive-900.webp 900w, img/upd-2026-12-04-drive-1600.webp 1600w" sizes="(max-width: 1020px) 100vw, 680px"><img src="img/upd-2026-12-04-drive-1600.jpg" alt="The drive seen from behind and to one side, on the back of one red hull" width="1600" height="1067" loading="lazy"></picture></figure>
-        <p class="label">Belt drive&nbsp;· CAD&nbsp;· in development</p>
-      </div>
-      <div class="reveal" style="display:grid;gap:22px">
-        <h3 style="margin:0">The drive</h3>
-        <p>Each hull gets its own drive. The motor sits on deck, out of the water, and a toothed belt runs down a plate on the back of the hull to the prop shaft. Its pulleys have 15 and 30 teeth, so the prop turns at half the motor's speed with twice the turning force.</p>
-        <p>The prop is toroidal: each of its three blades loops back to the hub instead of ending in a tip. We're shaping it with CFD, computer simulations of the water flowing through it. Everything on the drive but the plate and the pulleys is 3D printed, the prop included.</p>
-        <div><span class="chip dev">Drive in development</span></div>
-      </div>
+      <p class="bx-note">From our SolidWorks model, exported 27&nbsp;Nov&nbsp;2026. Not in the CAD yet: the drives, the electronics and batteries, the sensor pod, the depth sonar and the antennas.</p>
     </div>
   </section>
 
@@ -197,7 +184,7 @@
           <tr><th scope="row">Hull</th><td>Modular twin-hull catamaran <span class="chip incad">In CAD</span><small>New V3 hull, differential steering</small></td></tr>
           <tr><th scope="row">Mission computer</th><td>Raspberry Pi&nbsp;5<small>Navigation, mission logic, data logging, cloud link</small></td></tr>
           <tr><th scope="row">Real-time controllers</th><td>2&nbsp;×&nbsp;Raspberry Pi Pico&nbsp;2<small>One for motors, winch and RC; one for sensors, GPS and the pod</small></td></tr>
-          <tr><th scope="row">Drive</th><td>2 × belt drives with toroidal props<small>Motors on deck, VESC motor controllers on CAN bus, two 10S Li-ion packs</small></td></tr>
+          <tr><th scope="row">Drive</th><td>2 × VESC motor controllers on CAN bus<small>Two 10S Li-ion packs</small></td></tr>
           <tr><th scope="row">Navigation</th><td><span class="nw">u-blox</span> M10 GPS&nbsp;· BNO085 IMU<small>Plus a high-g accelerometer and a light sensor</small></td></tr>
           <tr><th scope="row">Depth</th><td>Fish-finder sonar<small>Replaces the pod's pressure depth sensor</small></td></tr>
           <tr><th scope="row">Sensor pod</th><td>Seeed XIAO <span class="nw">ESP32-S3</span> on an <span class="nw">RS-485</span> tether<small>pH, dissolved oxygen, TDS, turbidity and temperature, sampled at the surface</small></td></tr>
