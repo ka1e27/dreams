@@ -23,6 +23,15 @@ HOW WEEKLY UPDATES WORK (anyone on the team, or a Claude Code session)
 - On GitHub: open this file, click the pencil icon, edit, then "Commit changes".
 -->
 
+## Week ending Dec 4, 2026
+
+This week we modeled the boat's drive in SolidWorks. Each hull gets its own: a motor on deck, out of the water, turns the prop through a toothed belt that runs down a plate on the back of the hull. The prop is the toroidal design we've been testing in computer simulations of the water flow (CFD). A toroidal prop's blades loop back to the hub instead of ending in tips, and ours has three of them.
+
+![Our drive in SolidWorks, seen from behind: the motor mount on deck, the white plate that carries the belt down the back of the hull, and the three-loop toroidal prop at the bottom. The dark parts are 3D printed.](img/upd-2026-12-04-drive-1600.jpg)
+![The same drive from the side: the motor mount on deck, the plate down the back of the hull, and the prop behind the pod at the bottom](img/upd-2026-12-04-side-1600.jpg)
+
+- Modeled the drive in SolidWorks: a motor on deck turns a three-loop toroidal prop through a toothed belt that halves its speed, with every part but the plate and the pulleys 3D printed. Renders are now on the Boat page.
+
 ## Week ending Nov 27, 2026
 
 This week we designed the aluminum trusses that hold the boat's two hulls together, the brackets that fix them to the hulls, and the bolts that hold our 3D-printed bridge onto them. A truss is a frame of triangles that carries a lot of load for little weight, and two of them run through the bridge from one hull to the other. They stop the hulls twisting when one meets a wave before the other, and stop them spreading apart or folding in. A computer optimization showed where the metal does the most work. A stress check of the final design, bolt holes included, showed each truss is 31% lighter than a solid plate and can take about four times the worst load we expect.
