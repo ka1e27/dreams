@@ -203,6 +203,8 @@ UPDATES = {
     "upd-2026-12-04-flow": "2026-12-04-flow.png",               # flow trajectories past the hull, Velocity Y (screenshot, Flow toolbar removed)
     "upd-2026-12-04-cut-hull": "2026-12-04-cut-hull.png",       # cut plot at the waterline (Plane9) around the hull, Velocity Y (screenshot, toolbar removed, upscaled to 1600)
     "upd-2026-12-04-cut-prop": "2026-12-04-cut-prop.png",       # cut plot at the prop shaft's depth, Velocity Y (screenshot, toolbar removed, upscaled to 1600)
+    "upd-2026-12-04-drive": "2026-12-04-drive.png",               # Kyle's drive part (Boat V2.1 Prop System) from behind: belt plate, motor mount, toroidal prop (three.js render of its bodies, 2400 px)
+    "upd-2026-12-04-side": "2026-12-04-side.png",                 # the same drive from the side (three.js render, 2400 px)
 }
 for slug, name in UPDATES.items():
     if ONLY and slug not in ONLY:
