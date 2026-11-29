@@ -23,6 +23,12 @@ HOW WEEKLY UPDATES WORK (anyone on the team, or a Claude Code session)
 - On GitHub: open this file, click the pencil icon, edit, then "Commit changes".
 -->
 
+## Week ending Dec 4, 2026
+
+This week we started running CFD on the boat's drive, the motor, belt and prop that push each hull. CFD (computational fluid dynamics) simulates the water flowing past it on a computer, so we can see how much push the drive makes and how much power it takes before we print and build it.
+
+- Started running CFD on the drive.
+
 ## Week ending Nov 27, 2026
 
 This week we designed the aluminum trusses that hold the boat's two hulls together, the brackets that fix them to the hulls, and the bolts that hold our 3D-printed bridge onto them. A truss is a frame of triangles that carries a lot of load for little weight, and two of them run through the bridge from one hull to the other. They stop the hulls twisting when one meets a wave before the other, and stop them spreading apart or folding in. A computer optimization showed where the metal does the most work. A stress check of the final design, bolt holes included, showed each truss is 31% lighter than a solid plate and can take about four times the worst load we expect.
