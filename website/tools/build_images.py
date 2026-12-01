@@ -194,6 +194,8 @@ UPDATES = {
     "upd-2026-11-27-cutaway": "2026-11-27-cutaway.png",     # the catamaran with the bridge's middle cut away to show both trusses (screenshot crop, upscaled to 1600)
     "upd-2026-11-27-front": "2026-11-27-front.png",         # the catamaran from the front: truss inside the bridge on both hulls (screenshot crop, upscaled to 1600)
     "upd-2026-11-27-open": "2026-11-27-hull-open.png",      # the catamaran with one lid off and the bridge's front half hidden: truss on a rim bracket (screenshot crop, upscaled to 1600)
+    "upd-2026-12-04-trussfeet": "2026-12-04-truss-feet.png",  # the finished truss to scale in the bridge, with its foot angles and bolt holes (2x render)
+    "upd-2026-12-04-angles": "2026-12-04-foot-angles.png",    # one truss foot in two views: angle pair, bolts, lid sleeves, rim bracket (2x render)
     "upd-2026-11-27-boat": "2026-11-27-boat.png",           # Matthew's SolidWorks catamaran: bridge on both hulls, one lid on (screenshot crop, upscaled to 1600)
     "upd-2026-11-27-brackets": "2026-11-27-brackets.png",   # the bridge's foot over the aluminum brackets in the hull rim (screenshot crop, upscaled to 1600)
     "upd-2026-11-27-stern": "2026-11-27-stern.png",         # the arch from behind (screenshot crop, upscaled to 1600)
