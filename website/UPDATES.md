@@ -25,9 +25,12 @@ HOW WEEKLY UPDATES WORK (anyone on the team, or a Claude Code session)
 
 ## Week ending Dec 11, 2026
 
-This week we designed where the winch goes. The winch lowers our sensor pod into the water on a tether and pulls it back up. It will sit on an aluminum plate on top of the bridge, the 3D-printed deck that joins the two hulls, halfway between the two aluminum trusses inside it. Its line drops straight down through the middle of the bridge, through a printed funnel that also guides the pod into a snug dock under the bridge when it comes up. Bolts carry the winch's pull through metal into the trusses, so the printed bridge doesn't have to. We started checking every part of the mount with stress simulations.
+This week we designed where the winch goes and checked it with stress simulations. The winch lowers our sensor pod into the water on a tether and winds it back up, and it will be built like the one on our first boat, with a wide drum lying across the boat. It sits on an aluminum plate on top of the bridge, the 3D-printed deck that joins the two hulls, and its line drops straight down through the middle of the bridge, through a printed funnel that also guides the pod into a snug dock. Bolts carry the winch's pull through metal into the two aluminum trusses inside the bridge, so the printed bridge doesn't have to. Simulating every part at a 1,000 N pull (about 100 kg), more than twice the hardest a snagged pod could pull, made us thicken the four tubes that hold the plate up and widen the hole the line runs through. Now every part could take about three times that pull before it's damaged.
 
-- Designed the winch mount: an aluminum plate on top of the bridge, bolted down to short aluminum angles on the two trusses, and a printed funnel for the tether that doubles as the pod's dock. Started stress simulations of each part at a 1,000 N (about 100 kg) pull.
+![The winch mount drawn to scale, seen from behind the boat and cut through the middle of the bridge: the winch (dashed, shaped like our first boat's) on its aluminum plate, the line dropping through the printed funnel, and the sensor pod docked underneath, between the two hulls](img/upd-2026-12-11-winch-1600.jpg)
+![How the plate holds on, cut through the front half of the bridge: a bolt runs down through the plate and an aluminum tube to a short aluminum angle bolted to the truss, so the pull never goes through the printed bridge](img/upd-2026-12-11-mount-1600.jpg)
+
+- Designed the winch mount, an aluminum plate on top of the bridge bolted down through four ½ inch tubes to the two trusses, with a printed funnel that doubles as the pod's dock, and checked every part with stress simulations at a 1,000 N (about 100 kg) pull.
 
 ## Week ending Dec 4, 2026
 
