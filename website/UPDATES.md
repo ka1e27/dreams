@@ -23,6 +23,12 @@ HOW WEEKLY UPDATES WORK (anyone on the team, or a Claude Code session)
 - On GitHub: open this file, click the pencil icon, edit, then "Commit changes".
 -->
 
+## Week ending Dec 11, 2026
+
+This week we designed where the winch goes. The winch lowers our sensor pod into the water on a tether and pulls it back up. It will sit on an aluminum plate on top of the bridge, the 3D-printed deck that joins the two hulls, halfway between the two aluminum trusses inside it. Its line drops straight down through the middle of the bridge, through a printed funnel that also guides the pod into a snug dock under the bridge when it comes up. Bolts carry the winch's pull through metal into the trusses, so the printed bridge doesn't have to. We started checking every part of the mount with stress simulations.
+
+- Designed the winch mount: an aluminum plate on top of the bridge, bolted down to short aluminum angles on the two trusses, and a printed funnel for the tether that doubles as the pod's dock. Started stress simulations of each part at a 1,000 N (about 100 kg) pull.
+
 ## Week ending Dec 4, 2026
 
 This week we modeled the boat's drive in SolidWorks, the motor, belt and prop that push each hull, and started test runs of CFD on it. CFD (computational fluid dynamics) simulates the water flowing past it on a computer, so we can see how much push the drive makes and how much power it takes before we print and build it. The test runs model just one hull and its drive at 2.4 knots (1.25 m/s), with the prop stopped and turning at two speeds, to check the setup before we simulate the whole boat. We also finished the drawing of the aluminum trusses inside the bridge, ready for cutting, and designed the brackets that bolt their feet to the hulls.
