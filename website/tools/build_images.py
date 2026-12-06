@@ -209,6 +209,9 @@ UPDATES = {
     "upd-2026-12-11-mount": "2026-12-11-mount.png",               # winch mount plan: side section of the plate, tube, angle and truss (2x render)
     "upd-2026-12-11-line": "2026-12-11-line.png",                 # winch mount plan: the line's path from the drum to the docked pod (3x render, so it reaches 1600 px)
     "upd-2026-12-11-parts": "2026-12-11-parts.png",               # winch mount plan: the deck plate and the bellmouth in half section (2x render)
+    "upd-2026-12-11-stress": "2026-12-11-stress.png",             # winch mount stress map: the front half cut through the bolts, with its legend (2x render)
+    "upd-2026-12-11-truss-stress": "2026-12-11-truss-stress.png", # winch mount stress map: the front truss from the bridge's middle, with its legend (2x)
+    "upd-2026-12-11-funnel-stress": "2026-12-11-funnel-stress.png",  # winch mount stress map: the bellmouth cut in half along the line, with its legend (2x render)
 }
 for slug, name in UPDATES.items():
     if ONLY and slug not in ONLY:

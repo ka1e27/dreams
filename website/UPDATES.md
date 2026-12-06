@@ -29,6 +29,7 @@ This week we designed where the winch goes and checked it with stress simulation
 
 ![The winch mount drawn to scale, seen from behind the boat and cut through the middle of the bridge: the winch (dashed, shaped like our first boat's) on its aluminum plate, the line dropping through the printed funnel, and the sensor pod docked underneath, between the two hulls](img/upd-2026-12-11-winch-1600.jpg)
 ![How the plate holds on, cut through the front half of the bridge: a bolt runs down through the plate and an aluminum tube to a short aluminum angle bolted to the truss, so the pull never goes through the printed bridge](img/upd-2026-12-11-mount-1600.jpg)
+![A stress map of the mount's front half, cut through the bolts: the plate, two tubes, an aluminum angle and a truss, shaded from pale blue (little stress) to dark blue (90 MPa). The most is 82 MPa, at the tubes' ends; the aluminum would bend for good at about 240 to 280 MPa.](img/upd-2026-12-11-stress-1600.jpg)
 
 - Designed the winch mount, an aluminum plate on top of the bridge bolted down through four ½ inch tubes to the two trusses, with a printed funnel that doubles as the pod's dock, and checked every part with stress simulations at a 1,000 N (about 100 kg) pull.
 
