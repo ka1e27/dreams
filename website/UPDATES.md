@@ -23,19 +23,10 @@ HOW WEEKLY UPDATES WORK (anyone on the team, or a Claude Code session)
 - On GitHub: open this file, click the pencil icon, edit, then "Commit changes".
 -->
 
-## Week ending Dec 11, 2026
+## Week ending Dec 6, 2026
+<!-- This week runs from Saturday, Nov 28 to Sunday, Dec 6: the team stretched it to Sunday, then paused the updates for finals. -->
 
-This week we designed where the winch goes and checked it with stress simulations. The winch lowers our sensor pod into the water on a tether and winds it back up, and it will be built like the one on our first boat, with a wide drum lying across the boat. It sits on an aluminum plate on top of the bridge, the 3D-printed deck that joins the two hulls, and its line drops straight down through the middle of the bridge, through a printed funnel that also guides the pod into a snug dock. Bolts carry the winch's pull through metal into the two aluminum trusses inside the bridge, so the printed bridge doesn't have to. Simulating every part at a 1,000 N pull (about 100 kg), more than twice the hardest a snagged pod could pull, made us thicken the four tubes that hold the plate up and widen the hole the line runs through. Now every part could take about three times that pull before it's damaged.
-
-![The winch mount drawn to scale, seen from behind the boat and cut through the middle of the bridge: the winch (dashed, shaped like our first boat's) on its aluminum plate, the line dropping through the printed funnel, and the sensor pod docked underneath, between the two hulls](img/upd-2026-12-11-winch-1600.jpg)
-![How the plate holds on, cut through the front half of the bridge: a bolt runs down through the plate and an aluminum tube to a short aluminum angle bolted to the truss, so the pull never goes through the printed bridge](img/upd-2026-12-11-mount-1600.jpg)
-![A stress map of the mount's front half, cut through the bolts: the plate, two tubes, an aluminum angle and a truss, shaded from pale blue (little stress) to dark blue (90 MPa). The most is 82 MPa, at the tubes' ends; the aluminum would bend for good at about 240 to 280 MPa.](img/upd-2026-12-11-stress-1600.jpg)
-
-- Designed the winch mount, an aluminum plate on top of the bridge bolted down through four ½ inch tubes to the two trusses, with a printed funnel that doubles as the pod's dock, and checked every part with stress simulations at a 1,000 N (about 100 kg) pull.
-
-## Week ending Dec 4, 2026
-
-This week we modeled the boat's drive in SolidWorks, the motor, belt and prop that push each hull, and started test runs of CFD on it. CFD (computational fluid dynamics) simulates the water flowing past it on a computer, so we can see how much push the drive makes and how much power it takes before we print and build it. The test runs model just one hull and its drive at 2.4 knots (1.25 m/s), with the prop stopped and turning at two speeds, to check the setup before we simulate the whole boat. We also finished the drawing of the aluminum trusses inside the bridge, ready for cutting, and designed the brackets that bolt their feet to the hulls.
+This week we modeled the boat's drive in SolidWorks, the motor, belt and prop that push each hull, and started test runs of CFD on it. CFD (computational fluid dynamics) simulates the water flowing past it on a computer, so we can see how much push the drive makes and how much power it takes before we print and build it. The test runs model just one hull and its drive at 2.4 knots (1.25 m/s), with the prop stopped and turning at two speeds, to check the setup before we simulate the whole boat. We also finished the drawing of the aluminum trusses inside the bridge, ready for cutting, and designed the brackets that bolt their feet to the hulls. Over the weekend we also designed where the winch goes. It lowers our sensor pod into the water on a tether, and it will sit on an aluminum plate on top of the bridge, the 3D-printed deck that joins the hulls. Its line drops through a printed funnel that also guides the pod into a snug dock, and bolts carry its pull through metal into the trusses. Stress simulations at a 1,000 N pull (about 100 kg), more than twice what a snagged pod could pull, show every part could take about three times that before it's damaged. This is our last update before a break for finals.
 
 ![Our drive in SolidWorks, seen from behind: the motor mount on deck, the white plate that carries the belt down the back of the hull, and the three-loop toroidal prop at the bottom. The dark parts are 3D printed.](img/upd-2026-12-04-drive-1600.jpg)
 ![A CFD test run of one hull at 2.4 knots: the simulated water's surface, coloured by how fast the water moves past the boat. Green is about the boat's own speed, and yellow and orange is water the hull slows down.](img/upd-2026-12-04-surface-1600.jpg)
@@ -43,6 +34,7 @@ This week we modeled the boat's drive in SolidWorks, the motor, belt and prop th
 
 - Modeled the drive in SolidWorks and ran CFD test runs of one hull with its drive at 2.4 knots, prop stopped and at two speeds.
 - Finished the drawing the bridge's two aluminum trusses will be cut from, and designed their feet: a pair of aluminum angles at each one, bolted down through the hull's lid.
+- Designed the winch mount, an aluminum plate on top of the bridge bolted down through four ½ inch tubes to the two trusses, with a printed funnel that doubles as the pod's dock, and checked every part with stress simulations at a 1,000 N (about 100 kg) pull.
 
 ## Week ending Nov 27, 2026
 
