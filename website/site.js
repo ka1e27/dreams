@@ -329,6 +329,9 @@
       const weeks = md ? parseWeeks(md).filter(w => w.slug) : [];
       const i = weeks.findIndex(w => w.slug === slug);
       const week = weeks[i];
+      // a week that ran past its Friday (the one ending Sunday, Dec 6, 2026) keeps its Friday's old link working
+      const later = week || full ? null : weeks.filter(w => w.slug > slug && w.slug <= addDays(slug, 6)).pop();
+      if (later) return location.replace(weekHref(later.slug));
       if (!week && !full) return missing("We couldn't find that week.");
       const label = `Week ending ${dayName(slug, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}`;
       document.title = `${label} — D.R.E.A.M.S`;

@@ -205,6 +205,13 @@ UPDATES = {
     "upd-2026-12-04-cut-prop": "2026-12-04-cut-prop.png",       # cut plot at the prop shaft's depth, Velocity Y (screenshot, toolbar removed, upscaled to 1600)
     "upd-2026-12-04-drive": "2026-12-04-drive.png",               # Kyle's drive part (Boat V2.1 Prop System) from behind: belt plate, motor mount, toroidal prop (three.js render of its bodies, 2400 px)
     "upd-2026-12-04-side": "2026-12-04-side.png",                 # the same drive from the side (three.js render, 2400 px)
+    "upd-2026-12-06-winch": "2026-12-06-winch.png",               # winch mount plan: the boat from the stern, cut through the bridge (2x render)
+    "upd-2026-12-06-mount": "2026-12-06-mount.png",               # winch mount plan: side section of the plate, tube, angle and truss (2x render)
+    "upd-2026-12-06-line": "2026-12-06-line.png",                 # winch mount plan: the line's path from the drum to the docked pod (3x render, so it reaches 1600 px)
+    "upd-2026-12-06-parts": "2026-12-06-parts.png",               # winch mount plan: the deck plate and the bellmouth in half section (2x render)
+    "upd-2026-12-06-stress": "2026-12-06-stress.png",             # winch mount stress map: the front half cut through the bolts, with its legend (2x render)
+    "upd-2026-12-06-truss-stress": "2026-12-06-truss-stress.png", # winch mount stress map: the front truss from the bridge's middle, with its legend (2x)
+    "upd-2026-12-06-funnel-stress": "2026-12-06-funnel-stress.png",  # winch mount stress map: the bellmouth cut in half along the line, with its legend (2x render)
 }
 for slug, name in UPDATES.items():
     if ONLY and slug not in ONLY:
