@@ -20,7 +20,7 @@ if (stage) {
 async function start() {
   const [THREE, { OrbitControls }, { GLTFLoader }, { DRACOLoader }, { RoomEnvironment }, stops] = await Promise.all([
     import('three'), import('three/addons/controls/OrbitControls.js'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/loaders/DRACOLoader.js'),
-    import('three/addons/environments/RoomEnvironment.js'), fetch('media/v3-carrier-callouts.json?v=3c12ca85').then(r => r.json())]);
+    import('three/addons/environments/RoomEnvironment.js'), fetch('media/v3-carrier-callouts.json?v=76410e58').then(r => r.json())]);
   const canvas = $('bt-view'), list = $('bt-list'), pinBox = $('bt-pins');
   for (const s of stops) {
     const tip = $('tip-' + s.id);                          // the numbered picture's own words, so the two always say the same
