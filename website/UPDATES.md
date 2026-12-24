@@ -23,6 +23,30 @@ HOW WEEKLY UPDATES WORK (anyone on the team, or a Claude Code session)
 - On GitHub: open this file, click the pencil icon, edit, then "Commit changes".
 -->
 
+## Week ending Dec 6, 2026
+<!-- This week runs from Saturday, Nov 28 to Sunday, Dec 6: the team stretched it to Sunday, then paused the updates for finals. -->
+
+This week we modeled the boat's drive in SolidWorks, the motor, belt and prop that push each hull, and started test runs of CFD on it. CFD (computational fluid dynamics) simulates the water flowing past it on a computer, so we can see how much push the drive makes and how much power it takes before we print and build it. The test runs model just one hull and its drive at 2.4 knots (1.25 m/s), with the prop stopped and turning at two speeds, to check the setup before we simulate the whole boat. We also finished the drawing of the aluminum trusses inside the bridge, ready for cutting, and designed the brackets that bolt their feet to the hulls. Over the weekend we also designed where the winch goes. It lowers our sensor pod into the water on a tether, and it will sit on an aluminum plate on top of the bridge, the 3D-printed deck that joins the hulls. Its line drops through a printed funnel that also guides the pod into a snug dock, and bolts carry its pull through metal into the trusses. Stress simulations at a 1,000 N pull (about 100 kg), more than twice what a snagged pod could pull, show every part could take about three times that before it's damaged. This is our last update before a break for finals.
+
+![Our drive in SolidWorks, seen from behind: the motor mount on deck, the white plate that carries the belt down the back of the hull, and the three-loop toroidal prop at the bottom. The dark parts are 3D printed.](img/upd-2026-12-04-drive-1600.jpg)
+![A CFD test run of one hull at 2.4 knots: the simulated water's surface, coloured by how fast the water moves past the boat. Green is about the boat's own speed, and yellow and orange is water the hull slows down.](img/upd-2026-12-04-surface-1600.jpg)
+![The same test run: simulated paths of the water and air flowing past the hull and its drive](img/upd-2026-12-04-flow-1600.jpg)
+
+- Modeled the drive in SolidWorks and ran CFD test runs of one hull with its drive at 2.4 knots, prop stopped and at two speeds.
+- Finished the drawing the bridge's two aluminum trusses will be cut from, and designed their feet: a pair of aluminum angles at each one, bolted down through the hull's lid.
+- Designed the winch mount, an aluminum plate on top of the bridge bolted down through four ½ inch tubes to the two trusses, with a printed funnel that doubles as the pod's dock, and checked every part with stress simulations at a 1,000 N (about 100 kg) pull.
+
+## Week ending Nov 27, 2026
+
+This week we designed the aluminum trusses that hold the boat's two hulls together, the brackets that fix them to the hulls, and the bolts that hold our 3D-printed bridge onto them. A truss is a frame of triangles that carries a lot of load for little weight, and two of them run through the bridge from one hull to the other. They stop the hulls twisting when one meets a wave before the other, and stop them spreading apart or folding in. A computer optimization showed where the metal does the most work. A stress check of the final design, bolt holes included, showed each truss is 31% lighter than a solid plate and can take about four times the worst load we expect.
+
+![Our catamaran in 3D (SolidWorks), with the middle of the bridge cut away to show the two aluminum trusses inside it. Dr. Eams is on the near hull.](img/upd-2026-11-27-cutaway-1600.jpg)
+![Our catamaran in SolidWorks with the near hull's lid off and the bridge's front half hidden: the front truss stands on one of the two aluminum brackets in the hull's rim, in front of the bridge's back half](img/upd-2026-11-27-open-1600.jpg)
+![Stress in the truss under the worst loads we expect: darker blue is higher, and the highest, 66 MPa, is about a quarter of what it takes to bend this aluminum for good](img/upd-2026-11-27-stress-1600.jpg)
+
+- Designed the two aluminum trusses inside the bridge, about 310 g each and able to take about four times the worst loads we expect, the brackets in the hull rims they bolt to, and the 14 bolts that hold the printed bridge on. The bridge will split into front and back halves that slide over the trusses, with a 2 mm gap all round.
+- The 3D boat on the website's Boat page now comes from the latest CAD, with the two trusses inside the bridge and the brackets in the starboard hull's rim. Pull it apart to see them.
+
 ## Week ending Nov 6, 2026
 
 We got our starter circuit board (V3.1) closer to ordering. Its four mounting holes for the Raspberry Pi 5 computer now match the Pi's own 2.7 mm holes, and we worked out how tall the Pi's supports and socket need to be to clear its cooler and plugs. We also checked the full board (V3) before ordering and moved its GPS plug from 3.3 V to 5 V, because our GPS module runs on 5 V.
