@@ -123,8 +123,9 @@ repo (boat hardware, PCBs, firmware, CAD, testing, sponsors, the site), add to i
    Kyle wants these very short, so fold later work on the same project into its bullet instead of
    adding more.
 4. **Keep the week's paragraph true.** It goes right under the heading, before one to three photo
-   lines and the bullets, and with the photos it's all the Updates page shows: a few sentences that
-   sum the week up. Write it if the week has none, and update it when your work changes the story.
+   lines and the bullets: a few sentences that sum the week up. The Updates page shows only its first
+   sentences and the photos, so lead with the main news. Write it if the week has none, and update it
+   when your work changes the story.
 5. **Write for the public:** true and specific, no hype. Follow §4.1. Don't say who wrote the code
    or mention AI tools. Write for someone outside the team, like a sponsor or a partner who has never
    seen the boat: plain words, numbers with units, and every technical term explained the first time

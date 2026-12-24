@@ -9,8 +9,8 @@ HOW WEEKLY UPDATES WORK (anyone on the team, or a Claude Code session)
 - Write for someone outside the team, like a sponsor or a partner who has never seen the boat: plain words,
   short sentences, numbers with units, and every technical term explained the first time (CFD, toroidal).
 - Under the heading, in this order:
-  1. One paragraph that sums the week up: a few true, specific sentences. The Updates page shows only this
-     paragraph and the photos; clicking the week opens everything.
+  1. One paragraph that sums the week up: a few true, specific sentences, with the main news in the first one
+     or two. The Updates page shows only those and the photos; clicking the week opens everything.
   2. One to three photos, one per line: ![What the photo shows](img/your-photo-1600.jpg)
   3. One bullet per thing we worked on, written for the team with no name in front:
      - Ran computer flow simulations (CFD) of the hull at three speeds.
