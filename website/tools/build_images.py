@@ -176,6 +176,20 @@ emit("husky-boat", husky.crop((0, round(husky.height * 0.17), husky.width, husky
 # Updates page header: V1 being put together outside (Kyle's original, IMG_5312.HEIC, converted to JPEG without its metadata)
 emit("v1-assembly", load(OLD / "dreams-v1-assembly-full.jpg"), [1000, 700], q=70)  # grass is busy: smaller and lower q keep it near the other headers
 
+# V3 in CAD: the boat (media/boat-v3.glb) with a drive on each hull (media/drive.glb), rendered with three.js.
+# Boat page head (transparent, on the blob), roadmap card, build log, link preview.
+emit("boat-v3-hero", load(OLD / "boat-v3" / "hero.png"), [1400, 900], alpha=True)
+emit("boat-v3-card", load(OLD / "boat-v3" / "card.png"), [1200, 600], q=82)
+emit("boat-v3-wide", load(OLD / "boat-v3" / "wide.png"), [1600, 900], q=82)
+emit("boat-v3-drive", load(OLD / "boat-v3" / "drive.png"), [1200, 700], q=82)
+emit("boat-v3-og", load(OLD / "boat-v3" / "og.png"), [1200], q=84)
+# Build-log cards for V3 (4:3). The last three are cut from pictures the weekly updates already published.
+emit("log-v3-boat", cover(load(OLD / "boat-v3" / "card.png"), 4 / 3), [960, 480])
+emit("log-v3-drive", load(OLD / "boat-v3" / "drive.png"), [960, 480])
+emit("log-v3-truss", cover(load(OUT / "upd-2026-11-27-cutaway-1600.jpg"), 4 / 3, (0.42, 0)), [960, 480])
+emit("log-v3-cfd", load(OUT / "upd-2026-10-23-prop-1600.jpg"), [960, 480])
+emit("log-v3-winch-mount", cover(load(OUT / "upd-2026-12-06-winch-1600.jpg"), 4 / 3), [960, 480])
+
 # --- Weekly-update photos: sources in images/updates/ (at least 1600 px wide), shown on week.html.
 #     updates/<week>.md links the -1600.jpg; the gallery uses the -900 copy as its thumbnail.
 UPDATES = {

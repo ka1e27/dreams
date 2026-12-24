@@ -11,7 +11,7 @@
 <link rel="canonical" href="https://ka1e27.github.io/dreams/boat.html">
 <meta property="og:title" content="The Boat — D.R.E.A.M.S">
 <meta property="og:description" content="A modular twin-hull survey boat with a Pi 5 mission computer, two Raspberry Pi Pico 2 real-time controllers and a tethered sensor pod.">
-<meta property="og:image" content="https://ka1e27.github.io/dreams/img/v3-carrier-iso-900.png">
+<meta property="og:image" content="https://ka1e27.github.io/dreams/img/boat-v3-og-1200.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F5F9FA">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
@@ -19,53 +19,37 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Figtree:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=abffa50a">
+<link rel="stylesheet" href="styles.css?v=9ea177e7">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="https://unpkg.com/@google/model-viewer@4.3.1/dist/model-viewer.min.js"></script>
+<noscript><style>.bx { grid-template-columns: minmax(0, 1fr); } .bx-side, .bx-views, .bx-controls, .bx-status, .bt-bar { display: none; }</style></noscript>
 </head>
 <body data-page="boat">
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav" id="nav"><noscript><div class="wrap"><a class="brand" href="index.html"><img src="img/logo.svg" alt="D.R.E.A.M.S" width="118" height="44"></a><nav aria-label="Primary"><ul class="nav-static"><li><a href="boat.html">The Boat</a></li><li><a href="build-log.html">Build Log</a></li><li><a href="partners.html">Partners</a></li><li><a href="team.html">Team</a></li><li><a href="contact.html">Contact</a></li></ul></nav></div></noscript></header>
 
 <main id="main">
-  <header class="page-head" style="--ar: 1.333">
-    <div class="bg"><picture><source type="image/webp" srcset="img/v3-carrier-iso-900.webp"><img src="img/v3-carrier-iso-900.png" alt="" width="900" height="675" style="object-fit:contain;padding:8% 10%"></picture></div>
+  <header class="page-head" style="--ar: 1.5">
+    <div class="bg"><picture><source type="image/webp" srcset="img/boat-v3-hero-900.webp 900w, img/boat-v3-hero-1400.webp 1400w" sizes="(max-width: 1020px) 90vw, 560px"><img src="img/boat-v3-hero-900.png" srcset="img/boat-v3-hero-900.png 900w, img/boat-v3-hero-1400.png 1400w" sizes="(max-width: 1020px) 90vw, 560px" alt="" width="900" height="600" style="object-fit:contain"></picture></div>
     <div class="wrap">
       <span class="kicker">The boat&nbsp;· V3 design</span>
       <h1>The boat, piece by piece.</h1>
-      <p class="lead">V3 is a modular twin-hull survey boat: a Linux mission computer, a real-time controller and a tethered sensor pod, joined by one custom carrier board. Its first job is to drive itself around small bodies of water and sample them.</p>
-      <nav class="subnav" aria-label="On this page"><a href="#how">How a survey works</a><a href="#explore">Take the boat apart</a><a href="#system">The V3 system</a><a href="#model">Spin the board</a><a href="#specs">Spec sheet</a><a href="#later">Later: arm + sediment</a></nav>
+      <p class="lead">V3 is a modular twin-hull survey boat: a Linux mission computer, two real-time controllers and a tethered sensor pod, joined by one custom carrier board. Its first job is to drive itself around small bodies of water and sample them.</p>
+      <nav class="subnav" aria-label="On this page"><a href="#explore">Take the boat apart</a><a href="#how">How a survey works</a><a href="#system">The V3 system</a><a href="#model">Fly over the board</a><a href="#specs">Spec sheet</a><a href="#later">Later: arm + sediment</a></nav>
     </div>
   </header>
 
-  <!-- How a survey works -->
-  <section class="sec" id="how" aria-labelledby="how-h">
-    <div class="wrap head">
-      <div><span class="kicker">01&nbsp;· The survey loop</span><h2 id="how-h">From a route on a map to data on a map.</h2></div>
-      <p class="lead">Every V3 survey will follow the same loop. The operator sets the plan; the boat handles driving, sampling and telemetry, with a hand-held radio override always within reach.</p>
-    </div>
-    <div class="wrap">
-      <ol class="steps reveal">
-        <li><span class="n">01</span><h3>Plan</h3><p>Draw a route and sampling stations in the web dashboard. The mission uploads to the boat over 4G.</p><div class="tags"><span>Web dashboard</span><span>4G LTE</span></div></li>
-        <li><span class="n">02</span><h3>Drive</h3><p>GPS and IMU heading control steer the twin motors from waypoint to waypoint. A hand-held radio can take over at any time.</p><div class="tags"><span>GPS + IMU</span><span>2 × VESC</span><span>RC override</span></div></li>
-        <li><span class="n">03</span><h3>Sample</h3><p>At each station the pod samples the water at the surface, while a fish-finder sonar measures the depth below the boat.</p><div class="tags"><span>pH</span><span>DO</span><span>TDS</span><span>Turbidity</span><span>Temp</span><span>Sonar depth</span></div></li>
-        <li><span class="n">04</span><h3>Stream</h3><p>Readings are geo-tagged and sent to the cloud, where they appear on a live map.</p><div class="tags"><span>4G LTE</span><span>Cloud database</span><span>Live map</span></div></li>
-      </ol>
-    </div>
-  </section>
-
   <!-- The boat in 3D: media/boat-v3.glb, exported from our SolidWorks model; boat-explorer.js runs it -->
-  <section class="sec rule" id="explore" aria-labelledby="explore-h">
+  <section class="sec" id="explore" aria-labelledby="explore-h" data-nav="Take the boat apart">
     <div class="wrap head">
-      <div><span class="kicker">02&nbsp;· The boat in 3D</span><h2 id="explore-h">Take the boat apart.</h2></div>
-      <p class="lead">Our V3 boat, straight from our SolidWorks model. Spin it, pull it apart, slice through it from bow to stern or port to starboard, and pick any part to see why it&#x27;s built the way it is.</p>
+      <div><span class="kicker">The boat in 3D</span><h2 id="explore-h">Take the boat apart.</h2></div>
+      <p class="lead">Our V3 boat, straight from our SolidWorks model. Turn it round, pull it apart, slice through it, or float it and run its drives. Pick any part to see why it&#x27;s built the way it is.</p>
     </div>
     <div class="wrap">
       <div class="bx">
         <div class="bx-viewer">
           <div class="bx-stage" id="bx-stage">
-            <picture><source type="image/webp" srcset="media/boat-v3-poster.webp?v=10c21078"><img class="bx-poster" id="bx-poster" src="media/boat-v3-poster.png?v=7f102775" alt="" width="1600" height="900"></picture>
-            <canvas id="bx-view" role="img" aria-label="3D model of the D.R.E.A.M.S V3 boat: two red hulls with white deck plates, joined by a pink arched bridge"></canvas>
+            <picture><source type="image/webp" srcset="media/boat-v3-poster.webp?v=3884a292"><img class="bx-poster" id="bx-poster" src="media/boat-v3-poster.png?v=f1d6424f" alt="" width="1600" height="1050"></picture>
+            <canvas id="bx-view" role="img" aria-label="3D model of the D.R.E.A.M.S V3 boat: two red hulls with white deck plates, joined by a pink arched bridge, with a belt drive and a looped propeller on each stern"></canvas>
             <div class="bx-views" role="group" aria-label="Camera views">
               <button type="button" data-view="iso" aria-pressed="true">3/4</button>
               <button type="button" data-view="side" aria-pressed="false">Side</button>
@@ -73,8 +57,12 @@
               <button type="button" data-view="top" aria-pressed="false">Top</button>
               <button type="button" data-view="below" aria-pressed="false">Below</button>
             </div>
-            <p class="bx-readout"><span class="label">Overall</span><b>963&nbsp;×&nbsp;733&nbsp;×&nbsp;365&nbsp;mm</b></p>
-            <p class="bx-status" id="bx-status">Loading the 3D model&nbsp;· 2.6&nbsp;MB</p>
+            <p class="bx-readout"><span class="label">Without the drives</span><b>963&nbsp;×&nbsp;733&nbsp;×&nbsp;365&nbsp;mm</b></p>
+            <p class="bx-status" id="bx-status">Loading the 3D model&nbsp;· 1.6&nbsp;MB</p>
+            <div class="bx-live" role="group" aria-label="See it in action">
+              <button type="button" id="bx-float" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8c2.7-3 5.3 3 8 0s5.3 3 8 0M2 13c2.7-3 5.3 3 8 0s5.3 3 8 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>On the water</button>
+              <button type="button" id="bx-run" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="10" cy="5.3" rx="2.3" ry="4.2"/><ellipse cx="10" cy="5.3" rx="2.3" ry="4.2" transform="rotate(120 10 10)"/><ellipse cx="10" cy="5.3" rx="2.3" ry="4.2" transform="rotate(240 10 10)"/></g></svg>Run the drives</button>
+            </div>
             <div class="bx-tip" id="bx-tip" hidden></div>
           </div>
           <div class="bx-controls">
@@ -85,7 +73,7 @@
                 <output id="bx-explode-out" for="bx-explode">Assembled</output>
               </div>
               <div class="bx-tools">
-                <button type="button" class="bx-tool" id="bx-spin" aria-pressed="true">Spin</button>
+                <button type="button" class="bx-tool" id="bx-spin" aria-pressed="true">Rotate</button>
                 <button type="button" class="bx-tool" id="bx-reset">Reset</button>
               </div>
             </div>
@@ -112,14 +100,30 @@
           <article class="bx-card" id="bx-card" aria-live="polite"></article>
         </div>
       </div>
-      <p class="bx-note">From our SolidWorks model, exported 27&nbsp;Nov&nbsp;2026. Not in the CAD yet: the drives, the electronics and batteries, the sensor pod, the depth sonar and the antennas.</p>
+      <p class="bx-note">From our SolidWorks models of the boat, exported 27&nbsp;Nov&nbsp;2026, and its drive. The belt is drawn in. Not in the CAD yet: the electronics and batteries, the sensor pod, the depth sonar and the antennas.</p>
+    </div>
+  </section>
+
+  <!-- How a survey works -->
+  <section class="sec alt rule" id="how" aria-labelledby="how-h" data-nav="How a survey works">
+    <div class="wrap head">
+      <div><span class="kicker">The survey loop</span><h2 id="how-h">From a route on a map to data on a map.</h2></div>
+      <p class="lead">Every V3 survey will follow the same loop. The operator sets the plan; the boat handles driving, sampling and telemetry, with a hand-held radio override always within reach.</p>
+    </div>
+    <div class="wrap">
+      <ol class="steps reveal">
+        <li><span class="n">01</span><h3>Plan</h3><p>Draw a route and sampling stations in the web dashboard. The mission uploads to the boat over 4G.</p><div class="tags"><span>Web dashboard</span><span>4G LTE</span></div></li>
+        <li><span class="n">02</span><h3>Drive</h3><p>GPS and IMU heading control steer the twin motors from waypoint to waypoint. A hand-held radio can take over at any time.</p><div class="tags"><span>GPS + IMU</span><span>2 × VESC</span><span>RC override</span></div></li>
+        <li><span class="n">03</span><h3>Sample</h3><p>At each station the pod samples the water at the surface, while a fish-finder sonar measures the depth below the boat.</p><div class="tags"><span>pH</span><span>DO</span><span>TDS</span><span>Turbidity</span><span>Temp</span><span>Sonar depth</span></div></li>
+        <li><span class="n">04</span><h3>Stream</h3><p>Readings are geo-tagged and sent to the cloud, where they appear on a live map.</p><div class="tags"><span>4G LTE</span><span>Cloud database</span><span>Live map</span></div></li>
+      </ol>
     </div>
   </section>
 
   <!-- The V3 system -->
-  <section class="sec alt gridded" id="system" aria-labelledby="system-h">
+  <section class="sec gridded rule" id="system" aria-labelledby="system-h" data-nav="The V3 system">
     <div class="wrap head">
-      <div><span class="kicker">03&nbsp;· The V3 system</span><h2 id="system-h">One board ties it all together.</h2></div>
+      <div><span class="kicker">The V3 system</span><h2 id="system-h">One board ties it all together.</h2></div>
       <p class="lead">The carrier board hosts the Raspberry Pi&nbsp;5 and two Raspberry Pi Pico&nbsp;2 controllers, talks to both motor controllers over CAN, and runs everything from one 10S battery bus, with an optional backup battery for the computers.</p>
     </div>
     <div class="wrap">
@@ -151,30 +155,38 @@
     </div>
   </section>
 
-  <!-- 3D model -->
-  <section class="sec" id="model" aria-labelledby="model-h">
-    <div class="wrap head">
-      <div><span class="kicker">04&nbsp;· Interactive</span><h2 id="model-h">Spin the board.</h2></div>
-      <p class="lead">The real V3 carrier board, exported straight from our KiCad layout. Drag to rotate, scroll or pinch to zoom.</p>
-    </div>
-    <div class="wrap">
-      <!-- 3D MODEL: media/v3-carrier.glb (web-optimized) -->
-      <div class="viewer reveal">
-        <model-viewer id="board-3d" src="media/v3-carrier.glb" poster="media/v3-carrier-3d-poster.webp" alt="Interactive 3D model of the D.R.E.A.M.S V3 carrier board" camera-controls auto-rotate auto-rotate-delay="1500" rotation-per-second="14deg" camera-orbit="-28deg 52deg 88%" field-of-view="28deg" min-field-of-view="12deg" max-field-of-view="40deg" min-camera-orbit="auto 0deg 0.12m" max-camera-orbit="auto 180deg auto" shadow-intensity="0.8" exposure="1.05" interaction-prompt="none" loading="lazy" reveal="auto" touch-action="pan-y"></model-viewer>
-        <div class="views" role="group" aria-label="Camera views">
-          <button type="button" data-target="board-3d" data-orbit="-28deg 52deg 88%" aria-pressed="true">Iso</button>
-          <button type="button" data-target="board-3d" data-orbit="0deg 1deg 95%" aria-pressed="false">Top</button>
-          <button type="button" data-target="board-3d" data-orbit="-28deg 84deg 90%" aria-pressed="false">Side</button>
+  <!-- The board in 3D: media/v3-carrier.glb, run by board-viewer.js; its stops are the callouts above -->
+  <section class="bt" id="model" aria-labelledby="model-h" data-nav="Fly over the board">
+    <div class="wrap bt-grid">
+      <div class="bt-side">
+        <h2 id="model-h">Fly over the board.</h2>
+        <p>The carrier board in 3D, straight from our KiCad layout. Pick a part and the camera goes there.</p>
+        <ol class="bt-list" id="bt-list"></ol>
+      </div>
+      <div class="bt-main">
+      <div class="bt-stage" id="bt-stage">
+        <picture><source type="image/webp" srcset="media/v3-carrier-3d-poster.webp"><img class="bt-poster" src="img/v3-carrier-iso-900.png" alt="" width="900" height="675" loading="lazy"></picture>
+        <canvas id="bt-view" role="img" aria-label="3D model of the V3 carrier board"></canvas>
+        <div class="bt-pins" id="bt-pins"></div>
+      </div>
+      <div class="bt-bar">
+        <p class="bt-now" id="bt-now" aria-live="polite"><strong>The whole board</strong>Tap a number to fly there, or play the tour.</p>
+        <div class="bt-btns">
+          <button type="button" class="bt-round" id="bt-prev" aria-label="Previous part"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+          <button type="button" class="btn btn-signal" id="bt-play" aria-pressed="false"><span>Play the tour</span></button>
+          <button type="button" class="bt-round" id="bt-next" aria-label="Next part"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+          <button type="button" class="bt-text" id="bt-flip">Underside</button>
+          <button type="button" class="bt-text" id="bt-whole">Whole board</button>
         </div>
-        <span class="hint">Drag to rotate&nbsp;· scroll to zoom</span>
+      </div>
       </div>
     </div>
   </section>
 
   <!-- Spec sheet -->
-  <section class="sec alt" id="specs" aria-labelledby="specs-h">
+  <section class="sec alt" id="specs" aria-labelledby="specs-h" data-nav="Spec sheet">
     <div class="wrap head">
-      <div><span class="kicker">05&nbsp;· Spec sheet</span><h2 id="specs-h">V3, line by line.</h2></div>
+      <div><span class="kicker">Spec sheet</span><h2 id="specs-h">V3, line by line.</h2></div>
       <p class="lead">The design as it stands today. Modular by intent: the hull, payload and software are configured for each application, starting with surface water-quality surveys.</p>
     </div>
     <div class="wrap">
@@ -200,36 +212,51 @@
   </section>
 
   <!-- Later: arm + sediment -->
-  <section class="sec" id="later" aria-labelledby="later-h">
+  <section class="sec" id="later" aria-labelledby="later-h" data-nav="Later: the arm">
     <div class="wrap head">
-      <div><span class="kicker">06&nbsp;· Later</span><h2 id="later-h">From measuring water to collecting it.</h2></div>
+      <div><span class="kicker">Later</span><h2 id="later-h">From measuring water to collecting it.</h2></div>
       <p class="lead">Further down the line, we want D.R.E.A.M.S to bring samples back, not just readings.</p>
     </div>
-    <div class="wrap boat-grid" style="align-items:start">
-      <div class="reveal" style="display:grid;gap:16px">
-        <figure class="panel" style="padding:0;background:#fff"><picture><source type="image/webp" srcset="img/arm-gearbox-700.webp 700w, img/arm-gearbox-1200.webp 1200w" sizes="(max-width: 1020px) 100vw, 680px"><img src="img/arm-gearbox-1200.jpg" alt="CAD model of a cycloidal gearbox joint for the arm" width="1200" height="1000" loading="lazy"></picture></figure>
-        <p class="label">Cycloidal joint for the arm&nbsp;· CAD&nbsp;· in development</p>
-      </div>
-      <div class="reveal" style="display:grid;gap:22px">
-        <p>The plan is a robotic arm on deck that works with the winch to collect water samples and pull sediment from the bottom. Kyle has started on the arm: its joints are cycloidal gearboxes, sized with a <a href="https://ka1e27.github.io/Cycloidal-Gearbox-Simulator/" target="_blank" rel="noopener" style="color:var(--signal)">gearbox simulator ↗</a>.</p>
+    <div class="wrap later">
+      <!-- gearbox.js draws the joint and turns it; the picture is what's there without it -->
+      <figure class="gb reveal" id="gearbox">
+        <div class="gb-draw" data-drawing><img src="img/arm-disc-900.webp" alt="Inside one joint of the arm, in CAD: a toothed ring, two lobed discs, a cam in the middle and the plate that carries the arm" width="900" height="896" loading="lazy"></div>
+        <figcaption>
+          <div class="gb-row"><button type="button" class="btn btn-ink" data-run aria-pressed="false">Run the motor</button><input type="range" min="0" max="17" step="0.02" value="0" aria-label="Turn the motor"></div>
+          <dl><div><dt>Motor</dt><dd data-turns>0.0 turns</dd></div><div><dt>Arm</dt><dd data-arm>0°</dd></div></dl>
+        </figcaption>
+      </figure>
+      <div class="later-text reveal">
+        <p>The plan is a robotic arm on deck that works with the winch to collect water samples and pull sediment from the bottom. Kyle has started on the arm: its joints are cycloidal gearboxes, sized with <a href="https://ka1e27.github.io/Cycloidal-Gearbox-Simulator/" target="_blank" rel="noopener">our own gearbox simulator ↗</a>.</p>
+        <div class="gb-how">
+          <picture><source type="image/webp" srcset="img/arm-gearbox-700.webp 700w" sizes="150px"><img src="img/arm-gearbox-700.jpg" alt="The same joint from outside, in CAD" width="700" height="584" loading="lazy"></picture>
+          <p><strong>One joint, inside and out.</strong> Drag it round. The motor turns the cam in the middle, which pushes two lobed discs around the ring's 18 teeth. Each disc has only 17 lobes, so it slips back by one lobe each time round: 17 turns of the motor turn the arm once, the other way. That trades speed for turning force.</p>
+        </div>
         <p>It builds on V1, where Matthew designed a Van Veen grab sediment sampler, delivered with a full drawing package and bill of materials.</p>
-        <div class="why" style="margin-top:0"><span class="label" style="color:var(--signal)">Why</span><p>In our conversations with the Port of Oakland and the Charles River Watershed Association, we learned that their teams still collect sediment samples by sending divers down. An arm on an autonomous boat could do that job without anyone going in the water.</p></div>
+        <div class="why"><span class="label">Why</span><p>In our conversations with the Port of Oakland and the Charles River Watershed Association, we learned that their teams still collect sediment samples by sending divers down. An arm on an autonomous boat could do that job without anyone going in the water.</p></div>
         <div><span class="chip dev">Arm in development</span> <span class="chip planned">Sediment sampling planned</span></div>
       </div>
     </div>
   </section>
 
   <!-- Try it -->
-  <section class="sec alt rule" aria-labelledby="try-h">
-    <div class="wrap head">
-      <div><span class="kicker">07&nbsp;· Try the software</span><h2 id="try-h" class="h-sm">Run a simulated survey.</h2></div>
-      <div><p class="lead">The V2 command center runs in your browser with a simulated boat. V3's dashboard will build on it.</p><div class="btns" style="margin-top:22px"><a class="btn btn-signal" href="demo/v2-dashboard/" target="_blank" rel="noopener">Open the V2 demo ↗</a><a class="btn btn-ghost" href="https://dreamsv1.kylegtran2007.workers.dev/" target="_blank" rel="noopener">V1 planner ↗</a></div></div>
+  <section class="sec alt rule" aria-labelledby="try-h" data-nav="Try the software">
+    <div class="wrap trydemo">
+      <div class="reveal">
+        <span class="kicker">Try the software</span>
+        <h2 id="try-h" class="h-sm mt-18">Run a simulated survey.</h2>
+        <p class="lead">The V2 command center runs in your browser with a simulated boat. V3's dashboard will build on it.</p>
+        <div class="btns"><a class="btn btn-signal" href="demo/v2-dashboard/" target="_blank" rel="noopener">Open the V2 demo ↗</a><a class="btn btn-ghost" href="https://dreamsv1.kylegtran2007.workers.dev/" target="_blank" rel="noopener">V1 planner ↗</a></div>
+      </div>
+      <a class="demo-shot reveal" href="demo/v2-dashboard/" target="_blank" rel="noopener" aria-label="Open the V2 demo in a new tab"><i></i><picture><source type="image/webp" srcset="img/v2-dashboard-1000.webp 1000w, img/v2-dashboard-1600.webp 1600w" sizes="(max-width: 1020px) 100vw, 720px"><img src="img/v2-dashboard-1000.jpg" alt="The V2 command center: a map with the boat's route, its status and its sensor readings" width="1600" height="1000" loading="lazy"></picture></a>
     </div>
   </section>
 </main>
 
 <div id="footer"><noscript><footer class="footer"><div class="wrap"><p>Contact: <a href="mailto:DREAMSboatproject@gmail.com">DREAMSboatproject@gmail.com</a>&nbsp;· <a href="mailto:tran.kyl@northeastern.edu">Kyle Tran&nbsp;· tran.kyl@northeastern.edu</a>&nbsp;· <a href="mailto:hong.matt@northeastern.edu">Matthew Hong&nbsp;· hong.matt@northeastern.edu</a></p></div></footer></noscript></div>
-<script src="site.js?v=965ed6af"></script>
-<script type="module" src="boat-explorer.js?v=4a07b159"></script>
+<script src="site.js?v=ce976120"></script>
+<script type="module" src="boat-explorer.js?v=1850904c"></script>
+<script type="module" src="board-viewer.js?v=d7e2047c"></script>
+<script src="gearbox.js?v=08bc8c44" defer></script>
 </body>
 </html>

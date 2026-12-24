@@ -8,14 +8,33 @@ Static site for the D.R.E.A.M.S autonomous survey boat. It lives in the `website
 
 - `UPDATES.md` (in `website/`) holds every week under `## Week ending <Mon> <day>, <year>` (its Friday): one paragraph, one to three photo lines, then the bullets. The rules for writing it are in the root `CLAUDE.md` §4.2.
 - **A week comes out on its Friday at 5 pm Boston time.** `site.js` (`RELEASE_HOUR`, `isOut`) hides it on both pages until then, so the team adds to it all week. `?preview` on either page shows it early.
-- The Updates page (`updates.html`) shows each week's paragraph and up to three photos; the whole card opens `week.html?w=<YYYY-MM-DD>` (the Friday), which shows the photos, the bullets ("What we did") and the longer write-up from `updates/<YYYY-MM-DD>.md` if there is one: `# Headline`, then `## Sections` with text and photos. Photos on adjacent lines share a row and open full size when clicked. Old `## Week of <Monday>` headings and `?w=<Monday>` links still work; they're read as that week's Friday.
+- The Updates page (`updates.html`) shows the newest week big and the rest as rows, each with up to three photos and only **the first sentences** of its paragraph (`opening()` in `site.js`: whole sentences, up to about 430 characters for the newest and 270 for the rest). So put the week's main news in the first sentence or two. The whole card opens `week.html?w=<YYYY-MM-DD>` (the Friday), which shows the full paragraph, the photos, the bullets ("What we did") and the longer write-up from `updates/<YYYY-MM-DD>.md` if there is one: `# Headline`, then `## Sections` with text and photos. Photos on adjacent lines share a row and open full size when clicked. Old `## Week of <Monday>` headings and `?w=<Monday>` links still work; they're read as that week's Friday.
 - Photos: put the sources in `images/updates/` (git-ignored), add them to `UPDATES` in `tools/build_images.py`, run it, and link the `img/upd-<week>-<name>-1600.jpg` it writes (the page picks the 900 px and WebP copies itself). The script re-encodes images, which drops their location data.
 
 ## Editing the site
 
-- Pages are plain HTML. `site.js` holds the shared nav, footer and contacts. `styles.css` is the whole design system.
+- Pages are plain HTML. `site.js` holds the shared nav, footer and contacts. `styles.css` is the whole design system. One rule for pictures: real photos of what exists, and renders only for what isn't built yet.
 - `build-log.html` is generated. Edit `tools/gen_build_log.py` and `tools/build-log.template.html`, then run `python -I tools/gen_build_log.py`.
 - Board callouts: run `python -I tools/gen_callouts.py`. Logo: run `python -I tools/make_logo.py`. Images: run `python -I tools/build_images.py <slugs>`.
-- After editing `styles.css`, `site.js` or `boat-explorer.js`, or replacing `media/boat-v3.glb` or its poster, run `python -I tools/stamp.py` so browsers fetch the new files.
+- After editing `styles.css` or any script, or replacing a 3D model or the boat's poster, run `python -I tools/stamp.py` so browsers fetch the new files.
 - The Boat page's 3D boat (`#explore`) is `boat-explorer.js` with `media/boat-v3.glb`, built from a STEP export of the team's SolidWorks model with `tools/step2glb.py` (it maps SolidWorks body names to parts; hidden bodies are left out of a STEP, so show them all before exporting). The part names, numbers and "why" text live at the top of `boat-explorer.js`.
 - `_directions/` is local scratch (mockups, Instagram slides, sponsor drafts). It's git-ignored and never published.
+
+## The interactive parts
+
+Each is one script that finds its own section, does nothing on other pages, and leaves a normal page behind when JavaScript, WebGL or motion is off. three.js comes from the import map in `index.html` and `boat.html`, and loads only when a 3D section comes near the screen.
+
+| Script | Page, section | What it does |
+|---|---|---|
+| `water.js` | Home, hero | Ripples in the photo's water, and nowhere else: `img/hero-water-mask.png` marks which pixels are water. A new hero photo needs a new mask |
+| `survey.js` | Home, `#try` | "Map a pond yourself." The pond is made up. The note on the page says how much larger and faster than life the boat is, so change it with `BOAT_SCALE`, `FASTER` and `FASTER_WHOLE` |
+| `boat-explorer.js` | Boat, `#explore` | The 3D boat, with a drive on each hull. It uses `media/drive.glb` as well as `media/boat-v3.glb` |
+| `board-viewer.js` | Boat, `#model` | Flies over the carrier board. Its stops are the numbered picture's callouts: their places come from `media/v3-carrier-callouts.json`, their words from the picture (`DETAIL` in `tools/gen_callouts.py`) |
+| `gearbox.js` | Boat, `#gearbox` | The arm's cycloidal joint, turning. 18 ring teeth and 17 lobes (17:1), measured off the CAD view in `img/arm-disc-900`. If the joint changes in CAD, change the numbers at the top and the words in `boat.html` |
+| `contact.js` | Contact, `#write` | Writes an email with blanks to fill in, then opens it in the visitor's own email. It sends and saves nothing. `contact.html?about=<topic>#write` opens it on a topic: `test-site`, `research`, `funding`, `mentoring`, `parts` or `other` |
+
+- `media/drive.glb` and `media/boat-lite.glb` (the light boat in the pond) come from `tools/make_models.py`, which needs a mesh of the team's SolidWorks drive part (how to get one is at the top of the script). When `boat-v3.glb` or the drive changes, run it again. The boat pictures (`img/boat-v3-*`) show the same model.
+- **Sounding line** (the depth gauge on the right of a wide screen): give a section `data-nav="Short name"` and it gets a mark. A page needs at least three.
+- **Photo viewer:** `data-photo="Caption"` on a figure makes it open full size, `data-photos` on the element around several lets people step through them, and `data-full="img/…"` names a bigger file. Build log cards and week photos open in it without any of these.
+- **Build log pictures** are 4:5. For a landscape one, add its slug to `WIDE` in `tools/gen_build_log.py` with the bigger file to open, and make it with the `log-v3-*` lines in `tools/build_images.py`. Status `sim` reads "Simulated".
+- **Sponsors:** add an `<article class="sponsor">` under PCBWay's in `partners.html` (a comment marks the place), with the logo in `img/partners/`.

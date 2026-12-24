@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Figtree:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=abffa50a">
+<link rel="stylesheet" href="styles.css?v=9ea177e7">
 </head>
 <body data-page="contact" data-cta="off">
 <a class="skip" href="#main">Skip to content</a>
@@ -35,36 +35,52 @@
     </div>
   </header>
 
-  <section class="sec" aria-labelledby="mail-h">
-    <div class="wrap">
-      <h2 id="mail-h" class="sr-only">Email the project or the founders</h2>
-      <div class="mail-grid">
-        <a class="mail-card wide reveal" href="mailto:DREAMSboatproject@gmail.com?subject=D.R.E.A.M.S"><span class="label">The project</span><strong>D.R.E.A.M.S</strong><span>DREAMSboatproject@gmail.com</span><small>The project's official inbox</small></a>
-        <a class="mail-card reveal" href="mailto:tran.kyl@northeastern.edu?subject=D.R.E.A.M.S"><span class="label">Hardware &amp; systems</span><strong>Kyle Tran</strong><span>tran.kyl@northeastern.edu</span><small>Portfolio: ka1e27.github.io/Portfolio</small></a>
-        <a class="mail-card reveal" href="mailto:hong.matt@northeastern.edu?subject=D.R.E.A.M.S"><span class="label">Mechanical, planning &amp; comms</span><strong>Matthew Hong</strong><span>hong.matt@northeastern.edu</span><small>Portfolio: matthewhong29.github.io</small></a>
-        <a class="mail-card wide reveal" href="https://www.instagram.com/dreams.boat.project/" target="_blank" rel="noopener"><span class="label">Follow along</span><strong>Instagram</strong><span>@dreams.boat.project</span><small>The project's Instagram ↗</small></a>
+  <!-- The addresses, and the email starter (contact.js; its topics and blanks are at the top of that file) -->
+  <section class="sec" id="write" aria-label="Write to us">
+    <div class="wrap write">
+      <div class="addr">
+        <h2 class="h-sm">Email us directly.</h2>
+        <ul>
+          <li><h3>D.R.E.A.M.S</h3><p>The project's inbox</p><a href="mailto:DREAMSboatproject@gmail.com?subject=D.R.E.A.M.S" data-address="DREAMSboatproject@gmail.com">DREAMSboatproject@gmail.com</a></li>
+          <li><h3>Kyle Tran</h3><p>Hardware and systems</p><a href="mailto:tran.kyl@northeastern.edu?subject=D.R.E.A.M.S" data-address="tran.kyl@northeastern.edu">tran.kyl@northeastern.edu</a></li>
+          <li><h3>Matthew Hong</h3><p>Mechanical, planning and communications</p><a href="mailto:hong.matt@northeastern.edu?subject=D.R.E.A.M.S" data-address="hong.matt@northeastern.edu">hong.matt@northeastern.edu</a></li>
+          <li><h3>Instagram</h3><p>Photos and videos as we build</p><a href="https://www.instagram.com/dreams.boat.project/" target="_blank" rel="noopener">@dreams.boat.project ↗</a></li>
+        </ul>
       </div>
+      <noscript><style>.draft { display: none; }</style></noscript>
+      <form class="draft" id="draft">
+        <h2 class="h-sm">Or start with a draft.</h2>
+        <p>Pick what it's about and fill in the blanks. It helps us reply with something useful.</p>
+        <fieldset class="about"><legend class="sr-only">What it's about</legend>
+          <label><input type="radio" name="about" value="test-site" checked><span>A place to test</span></label>
+          <label><input type="radio" name="about" value="research"><span>Research</span></label>
+          <label><input type="radio" name="about" value="funding"><span>Funding</span></label>
+          <label><input type="radio" name="about" value="mentoring"><span>Mentoring</span></label>
+          <label><input type="radio" name="about" value="parts"><span>Making parts</span></label>
+          <label><input type="radio" name="about" value="other"><span>Something else</span></label>
+        </fieldset>
+        <div class="letter"><div class="sheet-paper">
+          <div class="stamp" aria-hidden="true">
+            <div class="st-face"><img src="img/boat-v3-card-600.webp" alt="" width="600" height="375" loading="lazy"><b>V3</b><span>D.R.E.A.M.S</span></div>
+            <svg class="postmark" viewBox="0 0 206 84"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M92 22c8-6 15 6 23 0s15 6 23 0 15 6 23 0 15 6 23 0 11 3 18 1"/><path d="M92 32c8-6 15 6 23 0s15 6 23 0 15 6 23 0 15 6 23 0 11 3 18 1"/><path d="M92 42c8-6 15 6 23 0s15 6 23 0 15 6 23 0 15 6 23 0 11 3 18 1"/><path d="M92 52c8-6 15 6 23 0s15 6 23 0 15 6 23 0 15 6 23 0 11 3 18 1"/><path d="M92 62c8-6 15 6 23 0s15 6 23 0 15 6 23 0 15 6 23 0 11 3 18 1"/><circle cx="42" cy="42" r="40"/><circle cx="42" cy="42" r="25" stroke-width="1.4"/></g>
+              <path id="pm-arc" d="M13 42a29 29 0 0 1 58 0" fill="none"/><path id="pm-arc2" d="M5.5 42a36.5 36.5 0 0 0 73 0" fill="none"/>
+              <g fill="currentColor" text-anchor="middle"><text font-size="9.5" letter-spacing="1"><textPath href="#pm-arc" startOffset="50%">NORTHEASTERN</textPath></text><text font-size="9.5" letter-spacing="2.4"><textPath href="#pm-arc2" startOffset="50%">BOSTON</textPath></text><text x="42" y="40.5" font-size="12" data-day></text><text x="42" y="53" font-size="11.5" data-year></text></g></svg>
+          </div>
+          <dl class="lt-head"><div><dt>To</dt><dd>DREAMSboatproject@<wbr>gmail.com</dd></div><div><dt>Subject</dt><dd data-subject>A place to test your boat</dd></div></dl>
+          <div class="lt-body" data-body></div>
+          <div class="lt-acts"><a class="btn btn-signal" data-mail href="mailto:DREAMSboatproject@gmail.com?subject=D.R.E.A.M.S">Open in your email app →</a><a class="btn btn-ghost" data-gmail href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=DREAMSboatproject@gmail.com" target="_blank" rel="noopener">Open in Gmail ↗</a><button type="button" class="btn btn-ghost" data-copy-draft>Copy it</button></div>
+          <p class="lt-note" data-note aria-live="polite">Nothing is sent or saved here: you check the draft and send it from your own email.</p>
+        </div></div>
+      </form>
     </div>
   </section>
 
-  <section class="sec alt" aria-labelledby="tell-h">
-    <div class="wrap head">
-      <div><span class="kicker">Before you write</span><h2 id="tell-h" class="h-sm mt-18">What helps us reply well.</h2></div>
-      <p class="lead">A few details up front help us work out quickly how we could work together.</p>
-    </div>
-    <div class="wrap track-cards">
-      <article class="reveal"><span class="label">Labs &amp; faculty</span><h3>Your research</h3><p>Your research area, the measurements you care about, and any instruments we could validate our sensors against.</p></article>
-      <article class="reveal"><span class="label">Sponsors &amp; industry</span><h3>Your support</h3><p>What you could provide, such as components, fabrication, mentorship or funding, and how you'd like to be recognized.</p></article>
-      <article class="reveal"><span class="label">Test sites</span><h3>Your water</h3><p>Where it is, what access looks like, and what you'd most want to learn from a survey.</p></article>
-    </div>
-  </section>
-
-  <section class="sec" aria-labelledby="faq-h">
+  <section class="sec alt" aria-labelledby="faq-h">
     <div class="wrap faq-grid">
       <div class="faq-head"><span class="kicker">FAQ</span><h2 id="faq-h" class="h-sm mt-18">Common questions.</h2><p class="lead">Anything we haven't covered, ask us directly. We read every email.</p></div>
       <div class="faq reveal">
         <details><summary>What stage is the project at?</summary><p>V1 was built in one semester and water-tested at St Katharine Docks, London. V2 was a prototype whose flaws led to a full redesign. V3's carrier and pod boards are laid out and checked, the new hull is in CAD, and board fabrication, firmware and field trials come next. See the <a href="build-log.html#roadmap">roadmap</a>.</p></details>
-        <details><summary>What do you need right now?</summary><p>We're looking for funding, a mentor with experience in marine robotics, environmental monitoring or water quality, and places to get parts made, like PCBs and machined metal parts. Test sites help too. See <a href="partners.html#need">what we need</a>.</p></details>
+        <details><summary>What do you need right now?</summary><p>We're looking for funding, a mentor with experience in marine robotics, environmental monitoring or water quality, and shops that can make what we can't, like machined metal parts. Test sites help too. See <a href="partners.html#need">what we need</a>.</p></details>
         <details><summary>Can we see it working?</summary><p>Watch <a href="index.html#field">V1 on the water</a>, plan a route in the <a href="https://dreamsv1.kylegtran2007.workers.dev/" target="_blank" rel="noopener">V1 waypoint planner</a>, or run a simulated survey in the <a href="demo/v2-dashboard/" target="_blank" rel="noopener">V2 command center</a>.</p></details>
         <details><summary>What will V3 measure?</summary><p>pH, dissolved oxygen, TDS, turbidity and temperature at the surface, from the sensor pod, plus water depth from a fish-finder sonar. The platform is modular, so the payload can be configured for each application. See <a href="boat.html#specs">the spec sheet</a>.</p></details>
         <details><summary>Why sediment, and when?</summary><p>The Port of Oakland and the Charles River Watershed Association both told us their teams still collect sediment samples by sending divers down. Further down the line, we want a robotic arm on deck to collect water and sediment samples so nobody has to go in. The arm's joints are in development now. See <a href="boat.html#later">where the platform is heading</a>.</p></details>
@@ -75,6 +91,7 @@
 </main>
 
 <div id="footer"><noscript><footer class="footer"><div class="wrap"><p>Contact: <a href="mailto:DREAMSboatproject@gmail.com">DREAMSboatproject@gmail.com</a>&nbsp;· <a href="mailto:tran.kyl@northeastern.edu">Kyle Tran&nbsp;· tran.kyl@northeastern.edu</a>&nbsp;· <a href="mailto:hong.matt@northeastern.edu">Matthew Hong&nbsp;· hong.matt@northeastern.edu</a></p></div></footer></noscript></div>
-<script src="site.js?v=965ed6af"></script>
+<script src="contact.js?v=c694e3e7" defer></script>
+<script src="site.js?v=ce976120"></script>
 </body>
 </html>

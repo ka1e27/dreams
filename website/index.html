@@ -19,8 +19,10 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Figtree:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=abffa50a">
-<link rel="preload" as="image" href="img/docks-portrait-800.webp" type="image/webp" fetchpriority="high">
+<link rel="stylesheet" href="styles.css?v=9ea177e7">
+<link rel="preload" as="image" type="image/webp" imagesrcset="img/hero-blob-800.webp 800w, img/hero-blob-1200.webp 1200w" imagesizes="(max-width: 1020px) 90vw, 520px" fetchpriority="high">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<noscript><style>.sv-side { display: none; }</style></noscript>
 </head>
 <body data-page="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -28,8 +30,8 @@
 
 <main id="main">
 
-  <!-- 00 Hero (still photo; the V1 footage plays on demand in the field-test section) -->
-  <section class="hero" aria-labelledby="hero-h">
+  <!-- Hero (still photo; the V1 footage plays on demand in the field-test section) -->
+  <section class="hero" aria-labelledby="hero-h" data-nav="Top">
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <span class="kicker">Autonomous survey boats</span>
@@ -46,7 +48,7 @@
         </dl>
       </div>
       <div class="hero-visual">
-        <div class="blob"><picture><source type="image/webp" srcset="img/hero-blob-800.webp 800w, img/hero-blob-1200.webp 1200w" sizes="(max-width: 1020px) 90vw, 520px"><img src="img/hero-blob-800.jpg" srcset="img/hero-blob-800.jpg 800w, img/hero-blob-1200.jpg 1200w" sizes="(max-width: 1020px) 90vw, 520px" alt="D.R.E.A.M.S V1 on the dock at St Katharine Docks, London, after its water test" width="800" height="1000" fetchpriority="high"></picture></div>
+        <div class="blob" data-water><picture><source type="image/webp" srcset="img/hero-blob-800.webp 800w, img/hero-blob-1200.webp 1200w" sizes="(max-width: 1020px) 90vw, 520px"><img src="img/hero-blob-800.jpg" srcset="img/hero-blob-800.jpg 800w, img/hero-blob-1200.jpg 1200w" sizes="(max-width: 1020px) 90vw, 520px" alt="D.R.E.A.M.S V1 on the dock at St Katharine Docks, London, after its water test" width="800" height="1000" fetchpriority="high"></picture></div>
         <div class="bubble a"><img src="img/log-sketch-480.webp" alt="" width="480" height="600"></div>
         <div class="bubble b"><img src="img/log-epoxy-480.webp" alt="" width="480" height="600"></div>
         <svg class="badge" viewBox="0 0 150 150" role="img" aria-label="V1: built in one semester, water-tested in London"><defs><path id="badge-c" d="M75,75 m-58,0 a58,58 0 1,1 116,0 a58,58 0 1,1 -116,0"/></defs><circle cx="75" cy="75" r="74" fill="#D7263D"/><g class="ring"><text font-family="Figtree, sans-serif" font-weight="700" font-size="11" letter-spacing="1.5" fill="#FFFFFF"><textPath href="#badge-c">BUILT IN ONE SEMESTER • TESTED IN LONDON •</textPath></text></g><text x="75" y="84" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="26" fill="#FFFFFF">V1</text></svg>
@@ -60,6 +62,48 @@
     <div class="wrap">
       <p class="label" id="name-h">What D.R.E.A.M.S stands for</p>
       <p class="name-line"><b>D</b>ata <b>R</b>ecovery for <b>E</b>nvironmental <b>A</b>nd <b>M</b>arine <b>S</b>urveillance</p>
+    </div>
+  </section>
+
+  <!-- Run a survey: survey.js draws the pond. The words and buttons sit over its empty corners -->
+  <section class="survey" id="try" aria-labelledby="try-h" data-layer="depth" data-nav="Map a pond">
+    <div class="sv-top">
+      <div class="wrap sv-head">
+        <h2 id="try-h">Map a pond yourself.</h2>
+        <p>Tap the water and the boat drives there, reading depth and temperature on the way. The bottom shows up where it's been.</p>
+      </div>
+      <div class="sv-stage" id="sv-stage">
+        <noscript><picture><source type="image/webp" srcset="img/survey-900.webp 900w, img/survey-1800.webp 1800w" sizes="100vw"><img class="sv-poster" src="img/survey-900.jpg" alt="" width="1800" height="1000"></picture></noscript>
+        <canvas id="sv-view" role="img" aria-label="A 3D pond seen from above. The D.R.E.A.M.S V3 boat drives across it, and the shape of the bottom appears in colour where it has been."></canvas>
+        <div class="sv-pins" id="sv-pins"></div>
+        <span class="sv-deep" id="sv-deep" hidden></span>
+      </div>
+      <div class="wrap sv-side">
+        <div class="sv-controls">
+          <p class="sv-status" id="sv-status" aria-live="polite">Loading the pond…</p>
+          <div class="btns"><button type="button" class="btn btn-signal" id="sv-all">Map the whole pond</button><button type="button" class="btn sv-ghost" id="sv-reset">Start over</button></div>
+        </div>
+        <div class="sv-panel">
+          <dl>
+            <div><dt>Depth here</dt><dd><b id="sv-depth">0.0</b> m</dd></div>
+            <div><dt>Water</dt><dd><b id="sv-temp">0.0</b> °C</dd></div>
+            <div><dt>Readings</dt><dd><b id="sv-read">0</b></dd></div>
+            <div><dt>Mapped</dt><dd><b id="sv-pct">0</b>%</dd></div>
+          </dl>
+          <div class="sv-row">
+            <div class="sv-seg" role="group" aria-label="What the map shows"><button type="button" data-sv-layer="depth" aria-pressed="true">Depth</button><button type="button" data-sv-layer="temp" aria-pressed="false">Temperature</button></div>
+            <div class="sv-seg" role="group" aria-label="View"><button type="button" data-sv-view="boat" aria-pressed="true">3D</button><button type="button" data-sv-view="map" aria-pressed="false">Map</button></div>
+          </div>
+          <div class="sv-ramp" aria-hidden="true"><i></i><span class="d">0 m</span><span class="d hi">5 m</span><span class="t">13 °C</span><span class="t hi">20 °C</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap sv-foot">
+      <p class="sv-note">This is a simulation: the pond and its numbers are made up. The boat is our real V3 model, drawn 12 times its size and sped up 11 to 16 times.</p>
+      <ul class="sv-more">
+        <li><a href="https://dreamsv1.kylegtran2007.workers.dev/" target="_blank" rel="noopener"><span class="vis" aria-hidden="true"><svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice"><defs><pattern id="g" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="rgba(28,110,158,.16)"/></pattern></defs><rect width="400" height="250" fill="#EAF4F8"/><rect width="400" height="250" fill="url(#g)"/><path d="M70 190 C 120 120, 150 160, 190 95 S 290 70, 330 140" fill="none" stroke="#D7263D" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"/><g fill="#FFFFFF" stroke="#1C6E9E" stroke-width="3"><circle cx="70" cy="190" r="9"/><circle cx="190" cy="95" r="9"/><circle cx="270" cy="88" r="9"/><circle cx="330" cy="140" r="9"/></g><g font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#1C6E9E"><text x="84" y="206">WP1</text><text x="204" y="90">WP2</text><text x="284" y="80">WP3</text><text x="344" y="156">WP4</text></g></svg></span><span><strong>V1's route planner ↗</strong><small>Set waypoints on satellite maps and see the distance, time and data.</small></span></a></li>
+        <li><a href="demo/v2-dashboard/" target="_blank" rel="noopener"><span class="vis"><picture><source type="image/webp" srcset="img/v2-dashboard-1000.webp"><img src="img/v2-dashboard-1000.jpg" alt="" width="1000" height="625" loading="lazy"></picture></span><span><strong>V2's command center ↗</strong><small>The dashboard from V2's Pi 5, with a simulated boat to command.</small></span></a></li>
+      </ul>
     </div>
   </section>
 
@@ -78,28 +122,27 @@
     </div>
   </section>
 
-  <!-- 01 Statement -->
-  <section class="sec" aria-labelledby="why-h">
+  <!-- Statement -->
+  <section class="sec" aria-labelledby="why-h" data-nav="Why we build">
     <div class="wrap">
-      <span class="kicker">01&nbsp;· Why we build</span>
+      <span class="kicker">Why we build</span>
       <h2 id="why-h" class="sr-only">Two students, one semester, a boat that drove itself on real water</h2>
       <p class="statement reveal" style="margin-top:28px" aria-hidden="true">Two students. <span class="inline-ph"><img src="img/log-sketch-480.webp" alt="" width="480" height="600" loading="lazy"></span> <span class="dim">One semester.</span> <span class="inline-ph"><img src="img/log-epoxy-480.webp" alt="" width="480" height="600" loading="lazy"></span> A&nbsp;boat that drove itself <span class="inline-ph"><img src="img/log-field-480.webp" alt="" width="480" height="600" loading="lazy"></span> <span class="dim">on real water.</span></p>
       <div class="statement-foot">
         <p class="lead reveal">We built the first D.R.E.A.M.S in London during our first year at Northeastern: a 3D-printed catamaran that navigated to GPS waypoints on its own at St Katharine Docks. Since then we've redesigned it twice. Now we're building a modular platform that labs, watershed groups and ports can send out to see what's in their water.</p>
         <div class="figures reveal">
-          <div><b>1</b><span>semester to build and water-test V1</span></div>
-          <div><b>≈1&nbsp;km</b><span>radio link to shore on V1</span></div>
-          <div><b>3</b><span>generations, V1 → V3</span></div>
+          <div><b>3</b><span>generations of the boat since spring 2026</span></div>
           <div><b>5</b><span>water-quality sensors on the V3 pod</span></div>
+          <div><b>≈50</b><span>simulations to shape V3's propeller, which cut the power it needs nearly in half</span></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 02 Build log -->
-  <section class="sec alt" aria-labelledby="log-h">
+  <!-- Build log -->
+  <section class="sec alt" aria-labelledby="log-h" data-nav="Build log">
     <div class="wrap head">
-      <div><span class="kicker">02&nbsp;· Build log</span><h2 id="log-h">Built by hand. Tested in the water.</h2></div>
+      <div><span class="kicker">Build log</span><h2 id="log-h">Built by hand. Tested in the water.</h2></div>
       <div><p class="lead">Every part was sketched, modeled, printed, wired and tested by us, including the parts that didn't work.</p><a class="more" href="build-log.html" style="margin-top:20px">Open the full build log →</a></div>
     </div>
     <div class="strip-wrap">
@@ -108,7 +151,7 @@
         <article class="log-card"><div class="ph"><picture><source type="image/webp" srcset="img/log-cad-bridge-480.webp 480w, img/log-cad-bridge-720.webp 720w" sizes="290px"><img src="img/log-cad-bridge-480.jpg" alt="SolidWorks model of the catamaran bridge with the winch" width="480" height="600" loading="lazy"></picture></div><div class="meta"><div class="row"><span>V1&nbsp;· SolidWorks</span><span class="chip designed">Designed</span></div><h3>Bridge and winch in CAD</h3></div></article>
         <article class="log-card"><div class="ph"><picture><source type="image/webp" srcset="img/log-pod-print-363.webp" sizes="290px"><img src="img/log-pod-print-363.jpg" alt="The 3D-printed V1 sensor pod" width="363" height="454" loading="lazy"></picture></div><div class="meta"><div class="row"><span>V1&nbsp;· Sensor pod</span><span class="chip built">Built</span></div><h3>Printing the sensor pod</h3></div></article>
         <article class="log-card"><div class="ph"><picture><source type="image/webp" srcset="img/log-epoxy-480.webp 480w, img/log-epoxy-720.webp 720w" sizes="290px"><img src="img/log-epoxy-480.jpg" alt="Brushing marine epoxy onto a printed hull" width="480" height="600" loading="lazy"></picture></div><div class="meta"><div class="row"><span>V1&nbsp;· Hull</span><span class="chip built">Built</span></div><h3>Epoxy-sealing the printed hull</h3></div></article>
-        <article class="log-card"><div class="ph"><picture><source type="image/webp" srcset="img/log-dorm-480.webp 480w, img/log-dorm-720.webp 720w" sizes="290px"><img src="img/log-dorm-480.jpg" alt="A room in London set up as a workshop, with a hull section hanging over a taped-down drop sheet" width="480" height="600" loading="lazy"></picture></div><div class="meta"><div class="row"><span>V1&nbsp;· London</span><span class="chip built">Built</span></div><h3>A workshop in our room</h3></div></article>
+        <article class="log-card"><div class="ph"><picture><source type="image/webp" srcset="img/log-dorm-480.webp 480w, img/log-dorm-720.webp 720w" sizes="290px"><img src="img/log-dorm-480.jpg" alt="A room in London set up as a workshop, with a hull section hanging over a taped-down drop sheet" width="480" height="600" loading="lazy"></picture></div><div class="meta"><div class="row"><span>V1&nbsp;· London</span><span class="chip built">Built</span></div><h3>A workshop in London</h3></div></article>
         <article class="log-card failed"><div class="ph"><picture><source type="image/webp" srcset="img/log-jet-480.webp 480w, img/log-jet-544.webp 544w" sizes="290px"><img src="img/log-jet-480.jpg" alt="Line drawing of an early jet-propulsion unit" width="480" height="599" loading="lazy"></picture></div><div class="meta"><div class="row"><span>V1&nbsp;· Propulsion</span><span class="chip failed">Failed</span></div><h3>Jet drive</h3><p>A dead end, but a useful one.</p></div></article>
         <article class="log-card"><div class="ph" data-video="media/v1-winch-test.mp4" data-title="Weight-testing the winch"><button type="button" aria-label="Play video: Weight-testing the winch"><picture><source type="image/webp" srcset="img/log-winch-test-480.webp 480w, img/log-winch-test-512.webp 512w" sizes="290px"><img src="img/log-winch-test-480.jpg" alt="" width="480" height="600" loading="lazy"></picture><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span></button></div><div class="meta"><div class="row"><span>V1&nbsp;· Winch</span><span class="chip tested">Tested</span></div><h3>Weight-testing the winch</h3></div></article>
         <article class="log-card"><div class="ph"><picture><source type="image/webp" srcset="img/log-field-480.webp 480w, img/log-field-720.webp 720w" sizes="290px"><img src="img/log-field-480.jpg" alt="V1 at the edge of St Katharine Docks" width="480" height="600" loading="lazy"></picture></div><div class="meta"><div class="row"><span>V1&nbsp;· London</span><span class="chip tested">Tested</span></div><h3>Water test at St Katharine Docks</h3></div></article>
@@ -121,10 +164,10 @@
     </div>
   </section>
 
-  <!-- 03 The boat -->
-  <section class="sec gridded" aria-labelledby="boat-h">
+  <!-- The boat -->
+  <section class="sec gridded" aria-labelledby="boat-h" data-nav="The boat">
     <div class="wrap head">
-      <div><span class="kicker">03&nbsp;· The boat&nbsp;· V3 design</span><h2 id="boat-h">A platform, not a one-off.</h2></div>
+      <div><span class="kicker">The boat&nbsp;· V3 design</span><h2 id="boat-h">A platform, not a one-off.</h2></div>
       <div><p class="lead">V3 splits the boat into a Raspberry Pi&nbsp;5 mission computer and two Raspberry Pi Pico&nbsp;2 real-time controllers on one custom carrier board. Sensors and payloads are modular, so each build can be configured for the job.</p><a class="more" href="boat.html" style="margin-top:20px">Explore the boat →</a></div>
     </div>
     <div class="wrap boat-grid">
@@ -152,14 +195,14 @@
     </div>
   </section>
 
-  <!-- 04 Field test -->
-  <section class="sec rule" id="field" aria-labelledby="field-h">
+  <!-- Field test -->
+  <section class="sec rule" id="field" aria-labelledby="field-h" data-nav="Field test">
     <div class="wrap head">
-      <div><span class="kicker">04&nbsp;· Field test&nbsp;· St Katharine Docks</span><h2 id="field-h">Tested on real water.</h2></div>
+      <div><span class="kicker">Field test&nbsp;· St Katharine Docks</span><h2 id="field-h">Tested on real water.</h2></div>
       <p class="lead">Our first boat was built in one semester in London. In its water test it navigated to GPS waypoints on its own and held a radio link of about 1&nbsp;km to shore.</p>
     </div>
     <div class="wrap field-grid">
-      <div class="yt vertical reveal-clip" data-yt="imz_c7FyrhM" data-title="D.R.E.A.M.S V1 on the water" style="max-height:760px;justify-self:center;width:min(100%,428px)">
+      <div class="yt vertical reveal-clip" data-yt="imz_c7FyrhM" data-title="D.R.E.A.M.S V1 on the water">
         <button type="button" aria-label="Play video: D.R.E.A.M.S V1 on the water"><picture><source type="image/webp" srcset="img/docks-portrait-600.webp 600w, img/docks-portrait-800.webp 800w" sizes="430px"><img src="img/docks-portrait-600.jpg" alt="" width="600" height="750" loading="lazy"></picture><span class="play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="cap"><span>Watch V1 on the water</span><span>Short</span></span></button>
       </div>
       <div class="field-copy">
@@ -172,9 +215,9 @@
           <li><span>Electronics</span><span>Three RP2040 boards: boat, shore station and pod</span></li>
           <li><span>Shown at</span><span>The inaugural Creators' Showcase, Northeastern University London</span></li>
         </ul>
-        <figure class="reveal">
-          <picture><source type="image/webp" srcset="img/showcase-800.webp 800w, img/showcase-1280.webp 1280w" sizes="(max-width: 1020px) 100vw, 560px"><img src="img/showcase-800.jpg" alt="Visitors gathered around D.R.E.A.M.S V1 at the Creators' Showcase" width="800" height="533" loading="lazy" style="width:100%;border:1px solid var(--line)"></picture>
-          <figcaption class="label" style="margin-top:10px">Creators' Showcase, NU London</figcaption>
+        <figure class="reveal field-photo" data-photo="Visitors at the Creators' Showcase, Northeastern University London">
+          <picture><source type="image/webp" srcset="img/showcase-800.webp 800w, img/showcase-1280.webp 1280w" sizes="(max-width: 1020px) 100vw, 760px"><img src="img/showcase-800.jpg" alt="Visitors gathered around D.R.E.A.M.S V1 at the Creators' Showcase" width="800" height="533" loading="lazy"></picture>
+          <figcaption class="label">Creators' Showcase, NU London</figcaption>
         </figure>
       </div>
     </div>
@@ -188,48 +231,28 @@
     </div>
   </div>
 
-  <!-- 05 Roadmap -->
-  <section class="sec alt" id="roadmap" aria-labelledby="road-h">
+  <!-- Roadmap -->
+  <section class="sec alt" id="roadmap" aria-labelledby="road-h" data-nav="Roadmap">
     <div class="wrap head">
-      <div><span class="kicker">05&nbsp;· Roadmap</span><h2 id="road-h">Where it's going.</h2></div>
+      <div><span class="kicker">Roadmap</span><h2 id="road-h">Where it's going.</h2></div>
       <div><p class="lead">Each version fixes what the last one taught us. The long-term goal goes beyond measuring water to collecting it.</p><a class="more" href="build-log.html#roadmap" style="margin-top:20px">Full roadmap →</a></div>
     </div>
     <div class="wrap">
       <ol class="road reveal">
-        <li class="done"><span class="dot"></span><span class="when">V1&nbsp;· Spring 2026</span><span class="v">V1</span><h3>Proof of concept</h3><p>Autonomous waypoint navigation, a 1&nbsp;km radio link and bottom sampling, on a 3D-printed hull.</p><span class="chip designed self-start">Complete</span></li>
-        <li class="done"><span class="dot"></span><span class="when">V2&nbsp;· Summer 2026</span><span class="v">V2</span><h3>The prototype that taught us</h3><p>A Pi&nbsp;5 brain, stereo vision and our first PCB. Never fully built; bench tests exposed the flaws that drove V3.</p><span class="chip shown self-start">Prototype</span></li>
-        <li class="now"><span class="dot"></span><span class="when">V3&nbsp;· Fall 2026&nbsp;· Now</span><span class="v">V3</span><h3>Autonomous surface surveys</h3><p>V3 will drive itself around small bodies of water, sample at the surface with the pod and measure depth with a fish-finder sonar.</p><span class="chip built live self-start">In build</span></li>
-        <li class="later"><span class="dot"></span><span class="when">Later</span><span class="v">Next</span><h3>Sample collection</h3><p>A robotic arm on deck that works with the winch to collect water samples and sediment from the bottom.</p><div class="thumb"><picture><source type="image/webp" srcset="img/arm-gearbox-700.webp 700w, img/arm-gearbox-1200.webp 1200w" sizes="300px"><img src="img/arm-gearbox-700.jpg" alt="CAD model of a cycloidal gearbox joint for the arm" width="700" height="584" loading="lazy"></picture></div><span class="chip dev self-start">Arm in development</span></li>
+        <li class="done"><span class="dot"></span><div class="thumb"><picture><source type="image/webp" srcset="img/log-field-480.webp 480w, img/log-field-720.webp 720w" sizes="(max-width: 680px) 90vw, 300px"><img src="img/log-field-480.jpg" alt="V1 on the dock in London after its water test" width="480" height="600" loading="lazy" style="object-position:50% 74%"></picture></div><span class="when">V1&nbsp;· Spring 2026</span><span class="v">V1</span><h3>Proof of concept</h3><p>Autonomous waypoint navigation, a 1&nbsp;km radio link and bottom sampling, on a 3D-printed hull.</p><span class="chip designed self-start">Complete</span></li>
+        <li class="done"><span class="dot"></span><div class="thumb"><picture><source type="image/webp" srcset="img/log-stereo-480.webp 480w, img/log-stereo-720.webp 720w" sizes="(max-width: 680px) 90vw, 300px"><img src="img/log-stereo-480.jpg" alt="V2's electronics and stereo cameras on the test bench" width="480" height="600" loading="lazy" style="object-position:50% 62%"></picture></div><span class="when">V2&nbsp;· Summer 2026</span><span class="v">V2</span><h3>The prototype that taught us</h3><p>A Pi&nbsp;5 brain, stereo vision and our first PCB. Never fully built; bench tests exposed the flaws that drove V3.</p><span class="chip shown self-start">Prototype</span></li>
+        <li class="now"><span class="dot"></span><div class="thumb"><picture><source type="image/webp" srcset="img/boat-v3-card-600.webp 600w, img/boat-v3-card-1200.webp 1200w" sizes="(max-width: 680px) 90vw, 300px"><img src="img/boat-v3-card-600.jpg" alt="V3 in CAD: two red hulls, a raised bridge and a drive on each stern" width="600" height="375" loading="lazy"></picture></div><span class="when">V3&nbsp;· Fall 2026&nbsp;· Now</span><span class="v">V3</span><h3>Autonomous surface surveys</h3><p>V3 will drive itself around small bodies of water, sample at the surface with the pod and measure depth with a fish-finder sonar.</p><span class="chip built live self-start">In build</span></li>
+        <li class="later"><span class="dot"></span><div class="thumb"><picture><source type="image/webp" srcset="img/arm-gearbox-700.webp 700w, img/arm-gearbox-1200.webp 1200w" sizes="(max-width: 680px) 90vw, 300px"><img src="img/arm-gearbox-700.jpg" alt="CAD model of a cycloidal gearbox joint for the arm" width="700" height="584" loading="lazy"></picture></div><span class="when">Later</span><span class="v">Next</span><h3>Sample collection</h3><p>A robotic arm on deck that works with the winch to collect water samples and sediment from the bottom.</p><span class="chip dev self-start">Arm in development</span></li>
       </ol>
       <div class="why reveal"><span class="label" style="color:var(--signal)">Why sediment</span><p>In our conversations with the Port of Oakland and the Charles River Watershed Association, we learned that their teams still collect sediment samples by sending divers down. An arm on an autonomous boat could do that job without anyone going in the water.</p></div>
     </div>
   </section>
 
-  <!-- 06 Try it -->
-  <section class="sec" id="try" aria-labelledby="try-h">
-    <div class="wrap head">
-      <div><span class="kicker">06&nbsp;· Try it</span><h2 id="try-h">Don't take our word for it.</h2></div>
-      <p class="lead">V1's route planner and V2's command center both run right in your browser.</p>
-    </div>
-    <div class="wrap try-grid">
-      <a class="try-card reveal" href="https://dreamsv1.kylegtran2007.workers.dev/" target="_blank" rel="noopener">
-        <div class="vis" aria-hidden="true">
-          <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice"><defs><pattern id="g" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="rgba(28,110,158,.16)"/></pattern></defs><rect width="400" height="250" fill="#EAF4F8"/><rect width="400" height="250" fill="url(#g)"/><path d="M70 190 C 120 120, 150 160, 190 95 S 290 70, 330 140" fill="none" stroke="#D7263D" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"/><g fill="#FFFFFF" stroke="#1C6E9E" stroke-width="3"><circle cx="70" cy="190" r="9"/><circle cx="190" cy="95" r="9"/><circle cx="270" cy="88" r="9"/><circle cx="330" cy="140" r="9"/></g><g font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#1C6E9E"><text x="84" y="206">WP1</text><text x="204" y="90">WP2</text><text x="284" y="80">WP3</text><text x="344" y="156">WP4</text></g></svg>
-        </div>
-        <div class="body"><span class="label">V1&nbsp;· Waypoint planner</span><h3>Plan a survey route</h3><p>Place waypoints on satellite imagery and see the route's distance, estimated time and data volume.</p><span class="go">Open the planner ↗</span></div>
-      </a>
-      <a class="try-card reveal" href="demo/v2-dashboard/" target="_blank" rel="noopener">
-        <div class="vis"><span class="chip tested live badge-live">Live demo</span><picture><source type="image/webp" srcset="img/v2-dashboard-1000.webp 1000w, img/v2-dashboard-1600.webp 1600w" sizes="(max-width: 1020px) 100vw, 740px"><img src="img/v2-dashboard-1000.jpg" alt="The V2 command center: a simulated survey loop on a pond beside live telemetry" width="1000" height="625" loading="lazy"></picture></div>
-        <div class="body"><span class="label">V2&nbsp;· Command center</span><h3>Run a simulated survey</h3><p>The dashboard that ran on V2's Pi&nbsp;5, with a simulated boat surveying a pond: live telemetry, the mission map and the controls.</p><span class="go">Open the demo ↗</span></div>
-      </a>
-    </div>
-  </section>
-
-  <!-- 07 Partners -->
-  <section class="sec paper" aria-labelledby="partners-h">
+  <!-- Partners -->
+  <section class="sec paper" aria-labelledby="partners-h" data-nav="Partners">
     <div class="wrap partners-grid">
       <div class="reveal">
-        <span class="kicker">07&nbsp;· Partners</span>
+        <span class="kicker">Partners</span>
         <h2 id="partners-h" class="mt-18">Help us get V3 on the water.</h2>
         <p class="lead" style="margin-top:22px">We've built the boat ourselves so far. To finish V3 we're looking for funding, a mentor in the field, and places to machine and fabricate what we design.</p>
         <div class="talks">
@@ -239,19 +262,19 @@
         </div>
         <div class="btns" style="margin-top:28px"><a class="btn btn-ink" href="partners.html#need">See what we need →</a></div>
       </div>
-      <ol class="tracks reveal">
-        <li><span class="n">01</span><div><h3>Funding</h3><p>Every dollar goes into hardware on the boat and getting V3 onto the water.</p></div></li>
-        <li><span class="n">02</span><div><h3>A mentor in the field</h3><p>An engineer or scientist in marine robotics or water quality to review our designs and field plans.</p></div></li>
-        <li><span class="n">03</span><div><h3>Machining &amp; fabrication</h3><p>CNC machining for metal parts, and PCB assembly. PCBWay sponsors our board fabrication.</p></div></li>
-        <li><span class="n">04</span><div><h3>Test sites</h3><p>Ponds and small lakes for field trials, with the survey data shared back.</p></div></li>
-      </ol>
+      <ul class="tracks reveal">
+        <li><span class="n" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="10"/><path d="M17.3 10.6c-.7-1-1.9-1.6-3.3-1.6-1.9 0-3.3 1-3.3 2.5 0 3.5 6.8 1.9 6.8 5.3 0 1.5-1.5 2.6-3.5 2.6-1.5 0-2.8-.7-3.5-1.8M14 7v2M14 19.4v2"/></svg></span><div><h3>Funding</h3><p>Every dollar goes into hardware on the boat and getting V3 onto the water.</p></div></li>
+        <li><span class="n" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="10"/><path d="m18.2 9.8-2.4 6-6 2.4 2.4-6z"/></svg></span><div><h3>A mentor in the field</h3><p>An engineer or scientist in marine robotics or water quality to review our designs and field plans.</p></div></li>
+        <li><span class="n" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="4"/><path d="M14 4v3M14 21v3M4 14h3M21 14h3M6.9 6.9 9 9M19 19l2.1 2.1M6.9 21.1 9 19M19 9l2.1-2.1"/></svg></span><div><h3>Machining &amp; fabrication</h3><p>CNC machining for metal parts, and PCB assembly. PCBWay sponsors our board fabrication.</p></div></li>
+        <li><span class="n" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M14 24s7.5-6.6 7.5-12.5a7.5 7.5 0 0 0-15 0C6.5 17.4 14 24 14 24Z"/><circle cx="14" cy="11.5" r="2.6"/></svg></span><div><h3>Test sites</h3><p>Ponds and small lakes for field trials, with the survey data shared back.</p></div></li>
+      </ul>
     </div>
   </section>
 
-  <!-- 08 Team -->
-  <section class="sec" aria-labelledby="team-h">
+  <!-- Team -->
+  <section class="sec" aria-labelledby="team-h" data-nav="Team">
     <div class="wrap head">
-      <div><span class="kicker">08&nbsp;· Team</span><h2 id="team-h">Built by a team of five.</h2></div>
+      <div><span class="kicker">Team</span><h2 id="team-h">Built by a team of five.</h2></div>
       <div><p class="lead">We design, build and test the hardware ourselves.</p><a class="more" href="team.html" style="margin-top:20px">Meet the team →</a></div>
     </div>
     <div class="wrap team-grid">
@@ -265,6 +288,8 @@
 </main>
 
 <div id="footer"><noscript><footer class="footer"><div class="wrap"><p>Contact: <a href="mailto:DREAMSboatproject@gmail.com">DREAMSboatproject@gmail.com</a>&nbsp;· <a href="mailto:tran.kyl@northeastern.edu">Kyle Tran&nbsp;· tran.kyl@northeastern.edu</a>&nbsp;· <a href="mailto:hong.matt@northeastern.edu">Matthew Hong&nbsp;· hong.matt@northeastern.edu</a></p></div></footer></noscript></div>
-<script src="site.js?v=965ed6af"></script>
+<script src="water.js?v=87b49a45" defer></script>
+<script type="module" src="survey.js?v=d2348f70"></script>
+<script src="site.js?v=ce976120"></script>
 </body>
 </html>

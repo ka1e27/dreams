@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Figtree:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=abffa50a">
+<link rel="stylesheet" href="styles.css?v=9ea177e7">
 </head>
 <body data-page="log">
 <a class="skip" href="#main">Skip to content</a>
@@ -38,11 +38,11 @@
   </header>
 
   <!-- Full log -->
-  <section class="sec" id="log" aria-labelledby="log-h">
+  <section class="sec" id="log" aria-labelledby="log-h" data-nav="The full log">
     <div class="wrap">
       <div class="head" style="margin-bottom:40px">
-        <div><span class="kicker">01&nbsp;· The full log</span><h2 id="log-h" class="h-sm mt-18"><!--COUNT--> entries, three generations.</h2></div>
-        <p class="lead">Filter by version or by status. Every entry is something we designed, built, tested or tried and abandoned.</p>
+        <div><span class="kicker">The full log</span><h2 id="log-h" class="h-sm mt-18"><!--COUNT--> entries, three generations.</h2></div>
+        <p class="lead">Everything we designed, built, tested or tried and abandoned. Filter it by version or status, and click a picture to see it bigger.</p>
       </div>
       <div class="filters" role="group" aria-label="Filter by version">
         <button type="button" data-filter="v:all" aria-pressed="true">All versions</button>
@@ -69,91 +69,97 @@
   </section>
 
   <!-- Versions -->
-  <section class="sec alt" id="versions" aria-labelledby="versions-h">
+  <section class="sec alt" id="versions" aria-labelledby="versions-h" data-nav="V1, V2 and V3">
     <div class="wrap head">
-      <div><span class="kicker">02&nbsp;· Three generations</span><h2 id="versions-h">V1&nbsp;· V2&nbsp;· V3</h2></div>
+      <div><span class="kicker">Three generations</span><h2 id="versions-h">V1&nbsp;· V2&nbsp;· V3</h2></div>
       <p class="lead">Each version fixes what the last one taught us.</p>
     </div>
     <div class="wrap versions">
       <article class="version reveal" id="v1">
-        <div class="tag"><span class="v">V1</span><span class="chip designed">Complete</span><span class="label">Spring 2026</span></div>
-        <div>
+        <div class="say">
+          <div class="tag"><span class="v">V1</span><span class="chip designed">Complete</span><span class="label">Spring 2026</span></div>
           <h3>Proof of concept</h3>
           <p>Built in one semester in London: three RP2040 microcontrollers on the boat, shore station and pod, a 3D-printed PLA hull, and a 433&nbsp;MHz radio link that reached about 1&nbsp;km to shore.</p>
           <p>In its water test at St Katharine Docks it navigated to GPS waypoints on its own, and its pod sampled temperature, conductivity and light at the bottom.</p>
           <p class="mt-18"><a class="more" href="https://dreamsv1.kylegtran2007.workers.dev/" target="_blank" rel="noopener">Open the V1 planner ↗</a></p>
         </div>
-        <div class="media">
-          <div class="yt vertical" data-yt="imz_c7FyrhM" data-title="D.R.E.A.M.S V1 on the water"><button type="button" aria-label="Play video: D.R.E.A.M.S V1 on the water"><picture><source type="image/webp" srcset="img/docks-portrait-600.webp"><img src="img/docks-portrait-600.jpg" alt="" width="600" height="750" loading="lazy"></picture><span class="play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="cap"><span>V1 on the water</span><span>Short</span></span></button></div>
-          <picture><source type="image/webp" srcset="img/log-showcase-480.webp"><img src="img/log-showcase-480.jpg" alt="Visitors at the Creators' Showcase looking at V1" width="480" height="600" loading="lazy"></picture>
-          <div class="yt short" data-video="media/v1-winch-test.mp4" data-title="V1 winch weight test"><button type="button" aria-label="Play video: weight-testing the V1 winch"><picture><source type="image/webp" srcset="img/log-winch-test-480.webp 480w, img/log-winch-test-512.webp 512w" sizes="240px"><img src="img/log-winch-test-480.jpg" alt="" width="480" height="600" loading="lazy"></picture><span class="play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="cap"><span>Winch weight test</span><span>Video</span></span></button></div>
+        <div class="media three" data-photos>
+          <div class="yt" data-yt="imz_c7FyrhM" data-title="D.R.E.A.M.S V1 on the water"><button type="button" aria-label="Play video: D.R.E.A.M.S V1 on the water"><picture><source type="image/webp" srcset="img/docks-portrait-600.webp 600w, img/docks-portrait-800.webp 800w" sizes="(max-width: 680px) 50vw, (max-width: 1020px) 33vw, 250px"><img src="img/docks-portrait-600.jpg" alt="" width="600" height="750" loading="lazy"></picture><span class="play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="cap"><span>V1 on the water</span><span>Short</span></span></button></div>
+          <figure data-photo="Visitors at the Creators' Showcase looking at V1" data-full="img/showcase-1280.jpg"><picture><source type="image/webp" srcset="img/log-showcase-480.webp 480w, img/log-showcase-682.webp 682w" sizes="(max-width: 680px) 50vw, (max-width: 1020px) 33vw, 250px"><img src="img/log-showcase-480.jpg" alt="Visitors at the Creators' Showcase looking at V1" width="480" height="600" loading="lazy"></picture></figure>
+          <div class="yt" data-video="media/v1-winch-test.mp4" data-title="V1 winch weight test"><button type="button" aria-label="Play video: weight-testing the V1 winch"><picture><source type="image/webp" srcset="img/log-winch-test-480.webp 480w, img/log-winch-test-512.webp 512w" sizes="(max-width: 680px) 50vw, (max-width: 1020px) 33vw, 250px"><img src="img/log-winch-test-480.jpg" alt="" width="480" height="600" loading="lazy"></picture><span class="play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="cap"><span>Winch weight test</span><span>Video</span></span></button></div>
         </div>
       </article>
       <article class="version reveal" id="v2">
-        <div class="tag"><span class="v">V2</span><span class="chip shown">Prototype</span><span class="label">Summer 2026</span></div>
-        <div>
+        <div class="say">
+          <div class="tag"><span class="v">V2</span><span class="chip shown">Prototype</span><span class="label">Summer 2026</span></div>
           <h3>The prototype that taught us</h3>
           <p>V2 moved the brain to a Raspberry Pi&nbsp;5 and prototyped stereo depth with YOLOv8 obstacle detection, a live web dashboard and our first custom PCB.</p>
           <p>It was never fully built. Bench testing exposed flaws in its motor control, power and safety design, and those lessons led us to redesign the whole system.</p>
           <p class="mt-18"><a class="more" href="demo/v2-dashboard/" target="_blank" rel="noopener">Try the V2 command center ↗</a></p>
         </div>
-        <div class="media">
-          <div class="yt wide" data-yt="xFhxlYJ-JWs" data-title="D.R.E.A.M.S V2 stereo tracking test"><button type="button" aria-label="Play video: V2 stereo tracking test"><img src="https://i.ytimg.com/vi/xFhxlYJ-JWs/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy"><span class="play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="cap"><span>V2 stereo tracking</span><span>Video</span></span></button></div>
-          <picture><source type="image/webp" srcset="img/log-fiberglass-480.webp"><img src="img/log-fiberglass-480.jpg" alt="Fiberglass over a printed V2 hull" width="480" height="600" loading="lazy"></picture>
-          <picture><source type="image/webp" srcset="img/log-pcb-r2-480.webp"><img src="img/log-pcb-r2-480.jpg" alt="KiCad layout of the V2 PCB, REV 02" width="480" height="600" loading="lazy"></picture>
+        <div class="media" data-photos>
+          <div class="yt" data-yt="xFhxlYJ-JWs" data-title="D.R.E.A.M.S V2 stereo tracking test"><button type="button" aria-label="Play video: V2 stereo tracking test"><img src="https://i.ytimg.com/vi/xFhxlYJ-JWs/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy"><span class="play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="cap"><span>V2 stereo tracking</span><span>Video</span></span></button></div>
+          <figure data-photo="Fiberglass over a printed V2 hull"><picture><source type="image/webp" srcset="img/log-fiberglass-480.webp 480w, img/log-fiberglass-720.webp 720w" sizes="(max-width: 680px) 50vw, (max-width: 1020px) 33vw, 260px"><img src="img/log-fiberglass-480.jpg" alt="Fiberglass over a printed V2 hull" width="480" height="600" loading="lazy"></picture></figure>
+          <figure data-photo="KiCad layout of the V2 PCB, REV 02"><picture><source type="image/webp" srcset="img/log-pcb-r2-480.webp 480w, img/log-pcb-r2-720.webp 720w" sizes="(max-width: 680px) 50vw, (max-width: 1020px) 33vw, 260px"><img src="img/log-pcb-r2-480.jpg" alt="KiCad layout of the V2 PCB, REV 02" width="480" height="600" loading="lazy"></picture></figure>
         </div>
       </article>
       <article class="version reveal" id="v3">
-        <div class="tag"><span class="v">V3</span><span class="chip built live">In build</span><span class="label">Fall 2026</span></div>
-        <div>
+        <div class="say">
+          <div class="tag"><span class="v">V3</span><span class="chip built live">In build</span><span class="label">Fall 2026</span></div>
           <h3>Built for the field</h3>
           <p>A ground-up redesign that fixes what V2 got wrong: two Raspberry Pi Pico&nbsp;2 real-time controllers, CAN-bus motor control, a fused and monitored 10S power system and a new <span class="nw">RS-485</span> sensor pod, with a fish-finder sonar for depth. The carrier and pod boards are laid out and checked.</p>
           <p>The goal: autonomous surface surveys of small bodies of water. The Charles River Watershed Association (CRWA) is helping us develop the monitoring design and follow proper guidelines for data collection.</p>
-          <p class="mt-18"><a class="more" href="boat.html#system">See the V3 system →</a></p>
+          <p class="mt-18"><a class="more" href="boat.html#explore">Take the V3 boat apart →</a></p>
         </div>
-        <div class="media">
-          <picture><source type="image/webp" srcset="img/log-v3-carrier-480.webp"><img src="img/log-v3-carrier-480.jpg" alt="V3 carrier board render" width="480" height="600" loading="lazy"></picture>
-          <picture><source type="image/webp" srcset="img/log-v3-pod-480.webp"><img src="img/log-v3-pod-480.jpg" alt="V3 pod board render" width="480" height="600" loading="lazy"></picture>
-          <!-- V3 HULL: swap this placeholder for the hull CAD image when it's ready -->
-          <div class="ph-blank wide" aria-hidden="true"><span>V3 hull&nbsp;· in CAD</span></div>
+        <div class="media top" data-photos>
+          <figure data-photo="V3 in CAD: two red hulls, a raised bridge and a drive on each stern"><picture><source type="image/webp" srcset="img/boat-v3-wide-900.webp 900w, img/boat-v3-wide-1600.webp 1600w" sizes="(max-width: 1020px) 100vw, 740px"><img src="img/boat-v3-wide-900.jpg" alt="V3 in CAD: two red hulls, a raised bridge and a drive on each stern" width="900" height="450" loading="lazy"></picture></figure>
+          <figure data-photo="V3 carrier board render"><picture><source type="image/webp" srcset="img/log-v3-carrier-480.webp 480w, img/log-v3-carrier-720.webp 720w" sizes="(max-width: 680px) 50vw, (max-width: 1020px) 33vw, 260px"><img src="img/log-v3-carrier-480.jpg" alt="V3 carrier board render" width="480" height="600" loading="lazy"></picture></figure>
+          <figure data-photo="V3 pod board render"><picture><source type="image/webp" srcset="img/log-v3-pod-480.webp 480w, img/log-v3-pod-720.webp 720w" sizes="(max-width: 680px) 50vw, (max-width: 1020px) 33vw, 260px"><img src="img/log-v3-pod-480.jpg" alt="V3 pod board render" width="480" height="600" loading="lazy"></picture></figure>
         </div>
       </article>
     </div>
   </section>
 
   <!-- What broke -->
-  <section class="sec" id="broke" aria-labelledby="broke-h">
+  <section class="sec" id="broke" aria-labelledby="broke-h" data-nav="What broke">
     <div class="wrap head">
-      <div><span class="kicker" style="color:var(--warn)">03&nbsp;· What broke</span><h2 id="broke-h">The dead ends that shaped V3.</h2></div>
+      <div><span class="kicker" style="color:var(--warn)">What broke</span><h2 id="broke-h">The dead ends that shaped V3.</h2></div>
       <p class="lead">We'd rather show you what didn't work than pretend everything did.</p>
     </div>
-    <div class="wrap broke">
+    <div class="wrap broke" data-photos>
       <article class="reveal">
-        <span class="chip failed">Failed&nbsp;· V1</span>
-        <h3>Jet drive</h3>
-        <p>An early jet-propulsion experiment on V1 that didn't work out. A dead end, but a useful one: it taught us early what to keep simple.</p>
+        <div class="say">
+          <span class="chip failed">Failed&nbsp;· V1</span>
+          <h3>Jet drive</h3>
+          <p>An early jet-propulsion experiment on V1 that didn't work out. A dead end, but a useful one: it taught us early what to keep simple.</p>
+          <p class="fix"><b>What we did instead</b>A motor up on deck, turning a propeller through a belt. V1 ran that way, and V3 does too.</p>
+        </div>
+        <figure class="fit" data-photo="Line drawing of an early jet-propulsion unit"><picture><source type="image/webp" srcset="img/log-jet-480.webp 480w, img/log-jet-544.webp 544w" sizes="(max-width: 680px) 90vw, 210px"><img src="img/log-jet-480.jpg" alt="Line drawing of an early jet-propulsion unit" width="480" height="599" loading="lazy"></picture></figure>
       </article>
       <article class="reveal">
-        <span class="chip failed">Failed&nbsp;· V2 bench</span>
-        <h3>V2's control, power and safety design</h3>
-        <p>Bench testing showed that V2's motor control, power and safety design weren't reliable enough to put on the water.</p>
-        <p class="fix"><b>Fix in V3</b>Real-time control moved to two Raspberry Pi Pico&nbsp;2s, each VESC became its own CAN node, every power feed got its own fuse and current monitor, and the winch driver got a fail-safe hardware kill, ready for the later sample-collection stage.</p>
+        <div class="say">
+          <span class="chip failed">Failed&nbsp;· V2 bench</span>
+          <h3>V2's control, power and safety design</h3>
+          <p>Bench testing showed that V2's motor control, power and safety design weren't reliable enough to put on the water.</p>
+          <p class="fix"><b>Fix in V3</b>Real-time control moved to two Raspberry Pi Pico&nbsp;2s, each VESC became its own CAN node, every power feed got its own fuse and current monitor, and the winch driver got a fail-safe hardware kill, ready for the later sample-collection stage.</p>
+        </div>
+        <figure data-photo="Bringing up the V2 circuit board on the bench"><picture><source type="image/webp" srcset="img/log-bringup-480.webp 480w, img/log-bringup-720.webp 720w" sizes="(max-width: 680px) 90vw, 210px"><img src="img/log-bringup-480.jpg" alt="Bringing up the V2 circuit board on the bench" width="480" height="600" loading="lazy"></picture></figure>
       </article>
     </div>
   </section>
 
   <!-- Roadmap -->
-  <section class="sec alt" id="roadmap" aria-labelledby="road-h">
+  <section class="sec alt" id="roadmap" aria-labelledby="road-h" data-nav="Roadmap">
     <div class="wrap head">
-      <div><span class="kicker">04&nbsp;· Roadmap</span><h2 id="road-h">Where it's going.</h2></div>
+      <div><span class="kicker">Roadmap</span><h2 id="road-h">Where it's going.</h2></div>
       <p class="lead">V3's goal is deliberately focused: drive itself around small bodies of water and collect data at the surface. Collecting physical samples comes later.</p>
     </div>
     <div class="wrap">
       <ol class="road reveal">
-        <li class="done"><span class="dot"></span><span class="when">V1&nbsp;· Spring 2026</span><span class="v">V1</span><h3>Proof of concept</h3><p>Autonomous waypoint navigation, a 1&nbsp;km radio link and bottom sampling, on a 3D-printed hull.</p><span class="chip designed self-start">Complete</span></li>
-        <li class="done"><span class="dot"></span><span class="when">V2&nbsp;· Summer 2026</span><span class="v">V2</span><h3>The prototype that taught us</h3><p>Pi&nbsp;5, stereo vision and our first PCB. Never fully built; its flaws drove V3.</p><span class="chip shown self-start">Prototype</span></li>
-        <li class="now"><span class="dot"></span><span class="when">V3&nbsp;· Fall 2026&nbsp;· Now</span><span class="v">V3</span><h3>Autonomous surface surveys</h3><p>V3 will drive itself around small bodies of water, sample at the surface with the pod and measure depth with a fish-finder sonar.</p><span class="chip built live self-start">In build</span></li>
-        <li class="later"><span class="dot"></span><span class="when">Later</span><span class="v">Next</span><h3>Sample collection</h3><p>A robotic arm on deck that works with the winch to collect water samples and sediment from the bottom.</p><span class="chip dev self-start">Arm in development</span></li>
+        <li class="done"><span class="dot"></span><div class="thumb"><picture><source type="image/webp" srcset="img/log-field-480.webp 480w, img/log-field-720.webp 720w" sizes="(max-width: 680px) 90vw, 300px"><img src="img/log-field-480.jpg" alt="V1 on the dock in London after its water test" width="480" height="600" loading="lazy" style="object-position:50% 74%"></picture></div><span class="when">V1&nbsp;· Spring 2026</span><span class="v">V1</span><h3>Proof of concept</h3><p>Autonomous waypoint navigation, a 1&nbsp;km radio link and bottom sampling, on a 3D-printed hull.</p><span class="chip designed self-start">Complete</span></li>
+        <li class="done"><span class="dot"></span><div class="thumb"><picture><source type="image/webp" srcset="img/log-stereo-480.webp 480w, img/log-stereo-720.webp 720w" sizes="(max-width: 680px) 90vw, 300px"><img src="img/log-stereo-480.jpg" alt="V2's electronics and stereo cameras on the test bench" width="480" height="600" loading="lazy" style="object-position:50% 62%"></picture></div><span class="when">V2&nbsp;· Summer 2026</span><span class="v">V2</span><h3>The prototype that taught us</h3><p>Pi&nbsp;5, stereo vision and our first PCB. Never fully built; its flaws drove V3.</p><span class="chip shown self-start">Prototype</span></li>
+        <li class="now"><span class="dot"></span><div class="thumb"><picture><source type="image/webp" srcset="img/boat-v3-card-600.webp 600w, img/boat-v3-card-1200.webp 1200w" sizes="(max-width: 680px) 90vw, 300px"><img src="img/boat-v3-card-600.jpg" alt="V3 in CAD: two red hulls, a raised bridge and a drive on each stern" width="600" height="375" loading="lazy"></picture></div><span class="when">V3&nbsp;· Fall 2026&nbsp;· Now</span><span class="v">V3</span><h3>Autonomous surface surveys</h3><p>V3 will drive itself around small bodies of water, sample at the surface with the pod and measure depth with a fish-finder sonar.</p><span class="chip built live self-start">In build</span></li>
+        <li class="later"><span class="dot"></span><div class="thumb"><picture><source type="image/webp" srcset="img/arm-gearbox-700.webp 700w, img/arm-gearbox-1200.webp 1200w" sizes="(max-width: 680px) 90vw, 300px"><img src="img/arm-gearbox-700.jpg" alt="CAD model of a cycloidal gearbox joint for the arm" width="700" height="584" loading="lazy"></picture></div><span class="when">Later</span><span class="v">Next</span><h3>Sample collection</h3><p>A robotic arm on deck that works with the winch to collect water samples and sediment from the bottom.</p><span class="chip dev self-start">Arm in development</span></li>
       </ol>
 
       <p class="label" style="margin:72px 0 0">V3 milestones</p>
@@ -171,6 +177,6 @@
 </main>
 
 <div id="footer"><noscript><footer class="footer"><div class="wrap"><p>Contact: <a href="mailto:DREAMSboatproject@gmail.com">DREAMSboatproject@gmail.com</a>&nbsp;· <a href="mailto:tran.kyl@northeastern.edu">Kyle Tran&nbsp;· tran.kyl@northeastern.edu</a>&nbsp;· <a href="mailto:hong.matt@northeastern.edu">Matthew Hong&nbsp;· hong.matt@northeastern.edu</a></p></div></footer></noscript></div>
-<script src="site.js?v=965ed6af"></script>
+<script src="site.js?v=ce976120"></script>
 </body>
 </html>
