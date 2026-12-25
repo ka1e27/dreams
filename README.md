@@ -23,20 +23,20 @@ attempt hit.
 
 | Board | Folder | What it is |
 |---|---|---|
-| **V3 carrier** (rev F) | [`Boat_PCB/Boat_PCB_V3/`](Boat_PCB/Boat_PCB_V3/) | The main board: Pi 5 and two Pico 2s, running from 10S Li-ion. 122.1 × 95.5 mm, 4 layers (JLC04161H-7628, 1 oz outer / 0.5 oz inner, ENIG), 140 footprints, fully routed |
-| **V3.1 starter carrier** (2026-10-10) | [`Boat_PCB/Boat_PCB_V3_1/`](Boat_PCB/Boat_PCB_V3_1/) | An interim board to get the boat moving before the full carrier. It keeps the Pi 5 and the 5 V buck, uses one Raspberry Pi Pico 2 instead of the full board's two, and runs from one 10S Li-ion pack. CAN chain for the VESCs, RC input, GPS, an on-board SHT41, a Qwiic port for the TMP119, hull leak probes, ESC headers and the pod tether, on a 98 × 67 mm 2-layer board. See [`docs/v3/V3_1_STARTER_CARRIER.md`](docs/v3/V3_1_STARTER_CARRIER.md) |
-| **Pod** | [`Boat_PCB/Pod_PCB_V3/`](Boat_PCB/Pod_PCB_V3/) | A Seeed XIAO ESP32-S3 on its own board, on the winch tether |
+| **V3 carrier** (rev G) | [`Boat_PCB/Boat_PCB_V3/`](Boat_PCB/Boat_PCB_V3/) | The main board: Pi 5 and two Pico 2s, running from 10S Li-ion. 122.1 × 95.5 mm, 4 layers (JLC04161H-7628, 1 oz outer / 0.5 oz inner, ENIG), 149 footprints, fully routed |
+| **V3.1 starter carrier** (rev B) | [`Boat_PCB/Boat_PCB_V3_1/`](Boat_PCB/Boat_PCB_V3_1/) | An interim board to get the boat moving before the full carrier. It keeps the Pi 5 and the 5 V buck, uses one Raspberry Pi Pico 2 instead of the full board's two, and runs from one 10S Li-ion pack. CAN chain for the VESCs, RC input, GPS, an on-board SHT41, an optional Qwiic port for a water-temperature sensor, hull leak probes, ESC headers and the pod tether, on a 98 × 67 mm 2-layer board. See [`docs/v3/V3_1_STARTER_CARRIER.md`](docs/v3/V3_1_STARTER_CARRIER.md) |
+| **Pod** (rev C) | [`Boat_PCB/Pod_PCB_V3/`](Boat_PCB/Pod_PCB_V3/) | A Seeed XIAO ESP32-S3 on its own board, on the winch tether |
 | Shared library | [`Boat_PCB/lib/`](Boat_PCB/lib/) | The `dreams_v3` KiCad library all three boards use |
 
-**Power on the V3 carrier (rev F):** two 10S 10 Ah Li-ion packs in parallel make one 10S bus.
+**Power on the V3 carrier (rev G):** two 10S 10 Ah Li-ion packs in parallel make one 10S bus.
 
-- **Drive:** the 10S bus straight to the VESCs, off-board; the carrier only senses its voltage.
+- **Drive:** the 10S bus straight to the VESCs, off-board.
 - **Electronics:** 10S → 5 V buck → Pi and both Picos. An optional 4S backup on J18 keeps that 5 V
   side up while the 10S bus is off. A 15 V regulator (U15) feeds the stepper driver and the pod.
-- **Winch:** 10S → P-FET kill → ESC.
+- **Winch:** 10S → a P-FET switch that is off unless Pico A turns it on, and turns on slowly → ESC.
 
-Pack fusing is off-board. On the board, PTCs guard the pod feed (F1) and the LED and SBUS 5 V
-outputs (F2, F3).
+Pack fusing is off-board. On the board, resettable fuses guard the 5 V going to the LED, the RC
+receiver and the GPS (F2, F3, F4), and U15 limits a short on the pod's cable by itself.
 
 ## Architecture
 
@@ -48,7 +48,7 @@ Raspberry Pi 5 ─ navigation, mission logic, CV, cloud link        Python (not 
   │    ├─ UART ─────────────► SBUS RC receiver
   │    ├─ PWM ──────────────► winch ESC, behind a fail-safe-OFF high-side P-FET kill
   │    ├─ STEP/DIR ─────────► A4988 radar-bar stepper
-  │    └─ GPIO / ADC ───────► WS2812 status LED · hull leak L/R · 10S pack divider
+  │    └─ GPIO / ADC ───────► WS2812 status LED · hull leak L/R
   └─ Pico B (Pico 2) ─ sensors                                    C++ (not yet written)
        ├─ I²C via TCA9548A ─► SHT45 ×2, BNO085, ADXL375, BH1750, INA228 ×2
        └─ UART ─────────────► GPS (M10-25Q) · pod tether (RS-485)

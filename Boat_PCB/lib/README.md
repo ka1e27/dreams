@@ -3,13 +3,65 @@
 Self-contained symbol + footprint library for the V3 boards, so a fresh clone resolves every part with
 no per-machine library setup. Assembled 2026-08-04 against **KiCad 10.0.5**.
 
-- `dreams_v3.kicad_sym` — **59 symbols**
-- `dreams_v3.pretty/` — **59 footprints**
-- `dreams_v3.3dshapes/` — 5 STEP models: 2 from SnapEDA and 3 simple stand-ins for the Pololu modules
+- `dreams_v3.kicad_sym` — **72 symbols**
+- `dreams_v3.pretty/` — **68 footprints**
+- `dreams_v3.3dshapes/` — 6 STEP models: 2 from SnapEDA and 4 simple stand-ins (three Pololu modules
+  and the fuse holder)
 
 The carrier (`../Boat_PCB_V3/`), the pod (`../Pod_PCB_V3/`) and the V3.1 starter carrier
 (`../Boat_PCB_V3_1/`) all use it: each board's lib tables point here through `${KIPRJMOD}/../lib/`.
 It lived in `Boat_PCB_V3/lib/` until 2026-10-14.
+
+## Board review (2026-12-24)
+
+- **`Pololu_D36V6F5` was mirrored, and it is fixed.** The footprint is for the module lying parts-up
+  over the board, but its pads ran SHDN, VIN, GND, VOUT in the parts-down order, so a module fitted
+  the natural way got the pack on its GND pin. Pads now follow Pololu's drawing (parts side up, pins
+  along the top edge, left to right): 4 VOUT, 3 GND (square), 2 VIN, 1 SHDN. **A board made
+  from files older than this needs that module mounted parts side down.** The STEP stand-in was
+  mirrored to match. No board uses the module any more: the two converters below replaced it.
+- **Two converters shaped like a 7805,** symbols and stock KiCad footprints. All three pins are in one
+  row, and the body stands upright on them.
+  - `RECOM_R-78HB15-0.5` on `Converter_DCDC_RECOM_R-78HB-0.5_THT` (V3.1's U2, the carrier's U15): 1
+    +Vin, 2 GND, 3 +Vout. 20 to 72 V in, 15 V 0.5 A out. **At most 100 µF may hang straight on its
+    output;** more goes behind a diode.
+  - `Murata_OKI-78SR-5` on `Converter_DCDC_Murata_OKI-78SR_Vertical` (the pod's U1): the same pin
+    order. 7 to 36 V in, 5 V 1.5 A out. The pack would destroy it.
+- **`Fuseholder_Littelfuse_Nano2_154x`** from stock, for V3.1's F1: a surface-mount holder whose fuse
+  (451, 452, 453 or 454 series) pulls out. KiCad has no 3D model for it, so it has a stand-in.
+- **The XT60 footprints have 4.8 mm holes** in the same 6.0 mm pads (`AMASS_XT60-M` and `-F`).
+  KiCad's have 4.5 mm. The pin half's solder cups are 4.2 mm wide in the maker's updated drawing
+  ([on DigiKey's forum](https://forum.digikey.com/t/sparkfun-10474-xt60/66672.md)) and about 4.4 mm
+  scaled from SparkFun's older one, a little closer together than the holes. A plated hole can also
+  come out 0.1 mm small, so 4.5 mm was too tight to count on.
+- **`THVD2410D` also serves the SN65HVD1780DR** that the boards use now: same pins, same SO-8
+  footprint. The shunts keep the footprint `R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm`, and a
+  two-ended WSLF2512 fits it, with each end on one big and one small pad.
+- **Five-pin tether plug:** `Conn_PodTether_1x05` on `JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical`. Pins 1-4
+  match the pod's four wire pads (`Conn_PodTether_1x04`); pin 5 is the cable shield. A smaller JST-XH
+  plug can still be pushed into it, and pin 2 is 15 V, so mark the socket and its plug.
+- **The A4988 footprint's holes were too small.** `Pololu_Breakout-16_15.2x20.3mm` came from stock
+  with 0.8 mm holes, and a 0.64 mm square pin is 0.905 mm across its corners. They're 1.0 mm in 1.7
+  mm pads now.
+- **Four more stock footprints:** `Fuse_1206_3216Metric_Pad1.42x1.75mm_HandSolder` (every resettable
+  fuse on both carriers), and `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder`,
+  `C_0805_2012Metric_Pad1.18x1.45mm_HandSolder` and `C_1206_3216Metric_Pad1.33x1.80mm_HandSolder` for
+  the carrier's winch switch.
+- **`D`, a plain diode,** for the carrier's D2 and D15 (1N4148W on `D_SOD-123`): pin 1 is the
+  cathode, pin 2 the anode.
+- **`BC846B` and `BC856B`,** an NPN and a PNP on `SOT-23`, for the guard on the carrier's winch switch
+  (Q6, Q7): pin 1 is the base, 2 the emitter, 3 the collector.
+- **Pod I2C pads:** `Conn_I2C_1x04` and `Conn_I2C_IO_1x05` on `SolderWire_1x04/1x05_P2.54mm_D1.0mm`,
+  GND first like every pod group.
+- **Drawing symbols for the big parts:** `RaspberryPi_Pico_V31`, `RaspberryPi_Pico_CarrierA`,
+  `RaspberryPi_Pico_CarrierB`, `TCA9548APWR_Carrier` and `XIAO_ESP32_S3_Pod` are the same parts with
+  their pins grouped by what they do on that board, so the schematics can use straight wires. Pin
+  numbers are the module's own. A board that uses a pin differently should get its own copy.
+- **`Conn_12S_Tap_1x02` is `Conn_PackTap_1x02`** now: the packs are 10S.
+- **In the library but on no board:** `AP2112K-3.3`, `NUP2105L`, `Pololu_D36V6F5`, `Jumper_2_Open`,
+  `Conn_Aux_1x03`, and the BMP390, Teensy and plain `RaspberryPi_Pico`, `TCA9548APWR` and
+  `XIAO_ESP32_S3` symbols. They stay so older revisions still open.
+- Connector symbols were redrawn the same size with their pins on the wire side.
 
 ## Rev E: two Picos on the V3 carrier (2026-10-13)
 
@@ -45,9 +97,6 @@ It lived in `Boat_PCB_V3/lib/` until 2026-10-14.
 - `Pololu_D36V50F5`'s pin-name texts are keep-upright. At 270° that flips them onto the pads, so the
   V3.1 board turns keep-upright off on its own copy; the library is unchanged.
 
-The board is **fully placed and routed**: 140 footprints on a 122.1 × 95.5 mm 4-layer board (rev F,
-narrowed 2026-10-15).
-
 See [`../../../docs/v3/V3_DESIGN_BRIEF.md`](../../../docs/v3/V3_DESIGN_BRIEF.md) for the decisions,
 the current budget and the layout traps found the hard way on the first attempt.
 
@@ -60,12 +109,13 @@ out" are all still current — those are the part worth keeping.
 ## Rev C changes (2026-09-24)
 
 - **`Pololu_D36V50F5` was redrawn** from Pololu's drill guide (`reg24d-drill.dxf`) and its labelled
-  top-view photo. The old footprint had the lone third M2 hole at the VOUT end (Pololu puts it at the
-  EN/PG end) and its header rows 0.48 mm off the hole line. Mounted the natural way, with all three
-  screws, that reversed the pinout end-for-end: VIN and VRP landed on GND and the pack drove backwards
-  through the regulator. The footprint is a top view. The carrier had it flipped onto B.Cu for an
-  underside module fitted components-away until 2026-10-15; it's on the top side now, unflipped,
-  module components up.
+  top-view photo. The old footprint had the lone third M2 hole at the VOUT end (Pololu puts it at
+  the EN/PG end) and its header rows 0.48 mm off the hole line. Mounted the natural way, with all
+  three screws, that reversed the pinout end-for-end: VIN and VRP landed on GND and the pack drove
+  backwards through the regulator. The footprint is a top view. The carrier had it flipped onto B.Cu
+  for an underside module fitted components-away until 2026-10-15; it's on the top side now,
+  unflipped, module coil side up. The module has parts on both faces, so "components up" doesn't
+  settle it: the coil faces away from the board, and the printed pin names face it.
 - **`Conn_XT60_M18` pin numbering follows the XT60 convention:** pin 1 is the notched (chamfered)
   end, which is negative, and pin 2 is the flat end, which is positive. The molded + sits at the flat
   end. The old symbol had + on pin 1, which put + on the notched end of KiCad's AMASS footprints.
@@ -76,18 +126,20 @@ out" are all still current — those are the part worth keeping.
     (the PESD5V0S2BT pinout);
   - footprints: `D_SMB`, `D_DO-35`, `LED_D3.0mm`, `SOT-23-5`, a vertical DIN0207 resistor (no longer
     used: rev D lays every resistor flat), `CP_Radial_D8.0mm`, `JST_VH_B2P-VH`, a 1×2 pin header,
-    `AMASS_XT60-F`, and a Keystone test point.
+    `AMASS_XT60-F`, and a Keystone test point. The test points are bare holes for a meter probe, so
+    it has no 3D model and stays off the parts list.
 - **Pod tether on RS-485 (2026-09-25):**
   - `THVD2410D` was flattened from stock `Interface_UART:LTC2850xS8`, which has the same D-package
     pinout: 1 R, 2 ~RE, 3 DE, 4 D, 5 GND, 6 A, 7 B, 8 VCC.
   - `NUP2105L` (24 V dual bidirectional TVS) comes from stock `Power_Protection`, retargeted to
     `dreams_v3:SOT-23`.
-  - `Conn_PodTether_1x04` pins are now GND / VPACK / A / B. Pin 2 carries the pack voltage.
+  - `Conn_PodTether_1x04` pins are now GND / VPACK / A / B. Pin 2 carried the pack voltage then;
+    it's 15 V since the boards moved to a 10S pack.
 - **Pod parts (2026-09-25):**
   - Flattened from stock: `ADS1115IDGS` (the existing `MSOP-10_3x3mm_P0.5mm` footprint) and
     `AP2112K-3.3`.
-  - New: `Pololu_D36V6F5`, a symbol plus a footprint. The outline is approximate, since Pololu gives
-    the size (0.4 × 0.5 in) but no drill drawing; check it against a module before the pod layout.
+  - New: `Pololu_D36V6F5`, a symbol plus a footprint. Its pads were mirrored until 2026-12-24 (see the
+    board review above); size and pin order now come from Pololu's dimension drawing.
   - `Conn_Gravity_1x03`: the DFRobot sensor cable. Pin order is GND, VCC, signal; **check it against
     the cable before soldering.**
   - `Conn_DS18B20_1x03`, `Conn_Aux_1x03` and `Conn_Switch_1x02`.
@@ -126,7 +178,7 @@ s-expressions; every symbol's Footprint property was checked to resolve to a fil
 | `ADXL375` | 14 | `LGA-14_3x5mm_P0.8mm_LayoutBorder1x6y` | derived from KiCad `ADXL343` |
 | `TJA1051T` | 8 | `SOIC-8_3.9x4.9mm_P1.27mm` | KiCad stock |
 | `TCA9548APWR` | 24 | `TSSOP-24_4.4x7.8mm_P0.65mm` | KiCad stock |
-| `INA228` | (inherits) | `HVSSOP-10-1EP_3x3mm_P0.5mm_EP1.83x1.89mm` | KiCad stock |
+| `INA228` | (inherits) | `MSOP-10_3x3mm_P0.5mm` | KiCad stock |
 | `INA226` | 10 | same | KiCad stock — **do not place, see below** |
 | `SHT4x` | 4 | `Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad` | KiCad stock |
 | `Conn_JST_XH_1x06` | 6 | `JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical` | KiCad stock, renamed |
@@ -155,10 +207,8 @@ pattern from `bst-bmp390l-ds001.pdf` — nothing here covers the LGA-10.
 deleting it breaks the INA228. INA226 is 36 V common-mode max, out of spec for the 63 V drive
 domain — the documented reason V3 moved to the INA228.
 
-**`ADXL375` pinout is derived, not read from the datasheet.** Built from KiCad's reviewed
-`Sensor_Motion:ADXL343` (same 3×5×1 mm 14-lead LGA family). Analog Devices and Adafruit both state
-the ADXL375 shares the ADXL345's silicon and LGA footprint. **Verify all 14 pins against the ADXL375
-datasheet before fab.**
+**`ADXL375` pinout:** the symbol was derived from KiCad's `Sensor_Motion:ADXL343` (same 14-lead LGA
+family). All 14 pins were checked against Analog Devices' datasheet on 2026-12-24 and match.
 
 **`BNO085` — strap the interface pins deliberately.** V2 lost a long debugging arc to floating
 MOSI/ADDR, CS, PS0 and PS1 on a BNO085 module: reads worked, the address ACKed, and every payload
@@ -168,8 +218,8 @@ against the datasheet.
 **`BH1750FVI-TR` needs a clear optical path.** It is an ambient light sensor in a bare WSOF-6 — it
 cannot be buried under an enclosure or conformal coating and still mean anything.
 
-**INA228 package variant.** The footprint is `HVSSOP-10-1EP` (15 pads: 10 pins + split thermal pad).
-Confirm the part you order actually has the exposed pad; if it is a bare VSSOP-10, swap the footprint.
+**INA228 package.** The carrier's two sit on `MSOP-10_3x3mm_P0.5mm`: TI's INA228AIDGS is a plain
+VSSOP-10 with no thermal pad.
 
 ## Two parts have alternate footprints
 
@@ -194,7 +244,7 @@ BOTTOM 6–15), identical numbering, same pin-1 position, same 0.5 mm pitch. KiC
 | `SeeedStudio_XIAO_ESP32S3` footprint | `gitlab.fabcloud.org/ricardo.marques/kicad` | **not stated** — check before redistributing |
 | `TJA1051T`, `TCA9548APWR`, `INA228`, `INA226`, `SHT4x` symbols + 8 footprints | KiCad 10.0.5 stock libraries | CC-BY-SA-4.0 + KiCad library exception |
 | `ADXL375` symbol | derived from KiCad `Sensor_Motion:ADXL343` | CC-BY-SA-4.0 + KiCad library exception |
-| `Pololu_D36V50F5_module`, `Pololu_A4988_carrier`, `Pololu_D36V6F15_module` STEP models | made for this repo: plain coloured boxes, no vendor data | no third-party terms |
+| `Pololu_D36V50F5_module`, `Pololu_A4988_carrier`, `Pololu_D36V6F15_module`, `Littelfuse_NANO2_154_holder` STEP models | made for this repo: plain coloured boxes, no vendor data | no third-party terms |
 
 KiCad's library exception permits use in a design without licensing the design under CC-BY-SA. The
 copied library files themselves remain under their original terms.
@@ -224,9 +274,5 @@ The **M10-25Q GPS** no longer needs a module footprint — it lands on a **JST-X
 (`Conn_JST_XH_1x06` / `J1`) and connects by cable, so the parts doc's "measure it by hand once in
 hand" item is closed.
 
-Two open items are verifications, not downloads:
-
-1. **ADXL375 pinout** — check all 14 pins against the datasheet (symbol is derived from ADXL343).
-2. **INA228 package** — confirm the exposed thermal pad, or swap to a bare VSSOP-10.
-
-Plus the GPS connector pin count noted above.
+Still to check against the real parts: the GPS cable's pin order, and the GY-SHT41-D module's pin
+labels against V3.1's back silkscreen.

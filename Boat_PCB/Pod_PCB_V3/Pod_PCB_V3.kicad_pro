@@ -578,7 +578,7 @@
     "netclass_patterns": [
       {
         "netclass": "Power",
-        "pattern": "/VPACK"
+        "pattern": "/TETHER_15V"
       },
       {
         "netclass": "Power",

@@ -5,7 +5,7 @@ What exists is the V3 hardware design and the knowledge behind it. The software 
 
 **Contents:** [1 Repo map](#1-repo-map) · [2 System overview](#2-system-overview) ·
 [3 Open decisions](#3-open-decisions-ask-first) · [4 Rules for every change](#4-rules-for-every-change) ·
-[5 Carrier firmware reference](#5-carrier-rev-f-firmware-reference) ·
+[5 Carrier firmware reference](#5-carrier-rev-g-firmware-reference) ·
 [6 V3.1 firmware reference](#6-v31-starter-carrier-firmware-reference) · [7 Tooling](#7-tooling) ·
 [8 Raspberry Pi 5 notes](#8-raspberry-pi-5-notes) · [9 V2 archive](#9-v2-archive-v2-final)
 
@@ -13,9 +13,9 @@ What exists is the V3 hardware design and the knowledge behind it. The software 
 
 | Path | What it is |
 |---|---|
-| `Boat_PCB/Boat_PCB_V3/` | The carrier (V3, rev F): KiCad 10 schematic and layout. Runs from 10S Li-ion |
+| `Boat_PCB/Boat_PCB_V3/` | The carrier (V3, rev G): KiCad 10 schematic and layout. Runs from 10S Li-ion |
 | `Boat_PCB/Boat_PCB_V3_1/` | V3.1 starter carrier (interim): Pi 5 + one Pico 2, 10S pack, CAN, RC, GPS, Qwiic, pod tether. Notes in `docs/v3/V3_1_STARTER_CARRIER.md` |
-| `Boat_PCB/Pod_PCB_V3/` | The pod board, test phase: schematic and rev B layout |
+| `Boat_PCB/Pod_PCB_V3/` | The pod board, test phase: schematic and rev C layout |
 | `Boat_PCB/lib/` | The `dreams_v3` KiCad library (symbols, footprints, 3D models) all three boards share; per-part notes in its README |
 | `Boat_PCB/CLAUDE.md` | Board baselines, layout constraints, locked copper, ordering. **Read it before changing a board** |
 | `docs/v3/V3_DESIGN_BRIEF.md` | **Read first.** Locked hardware decisions, current budget, part choices, layout traps |
@@ -31,13 +31,13 @@ What exists is the V3 hardware design and the knowledge behind it. The software 
 
 | Term | Means |
 |---|---|
-| **Carrier** | The V3 carrier board, rev F (`Boat_PCB_V3`): Pi 5, Pico A and Pico B |
+| **Carrier** | The V3 carrier board, rev G (`Boat_PCB_V3`): Pi 5, Pico A and Pico B |
 | **V3.1** | The interim starter carrier (`Boat_PCB_V3_1`): Pi 5 and one Pico 2. Its pin map differs from the carrier's |
 | **Pod** | The pod board (`Pod_PCB_V3`): a XIAO ESP32-S3 on the winch tether |
 | **Pico A, Pico B** | The carrier's control MCU (U1) and sensor MCU (U14), both Raspberry Pi Pico 2 (RP2350) |
 | **10S bus** | Two 10S 10 Ah Li-ion packs in parallel (30–42 V). It feeds the drives (off-board), the electronics (J13) and the winch (J14, through the P-FET kill) |
 | **4S backup** | An optional 4S Li-ion pack on J18 (left edge). It only keeps the 5 V side up (Pi, Picos, sensors, radios) while the 10S bus is off |
-| **+15V** | U15's output: the A4988's motor supply and, through F1, the pod tether |
+| **+15V** | U15's output: the pod tether and, through D16, the A4988's motor supply |
 
 The system, as the carrier wires it:
 
@@ -49,7 +49,7 @@ Raspberry Pi 5 ─ navigation, mission logic, CV, cloud link      Python (not ye
   │    ├─ GP1 ──────────────► SBUS receiver (UART0 RX or a PIO UART, see below)
   │    ├─ PWM ──────────────► winch ESC, behind the P-FET kill
   │    ├─ STEP/DIR ─────────► A4988 radar-bar stepper
-  │    └─ GPIO / ADC ───────► WS2812 status LED · hull leak L/R · 10S pack divider
+  │    └─ GPIO / ADC ───────► WS2812 status LED · hull leak L/R
   ├─ Pico B (U14, Pico 2) ─ sensors                             C++ (not yet written)
   │    ├─ I²C0 via TCA9548A ─► SHT45 ×2, BNO085, ADXL375, BH1750, INA228 ×2; GPS compass on ch 7
   │    ├─ UART1 ────────────► GPS (M10-25Q)
@@ -58,10 +58,10 @@ Raspberry Pi 5 ─ navigation, mission logic, CV, cloud link      Python (not ye
 
 Pod ─ XIAO ESP32-S3 on the winch tether, Boat_PCB/Pod_PCB_V3 (test phase, freshwater)
   ├─ RS-485 (UART0, D6/D7, DE on D3) ─► back up the tether to Pico B
-  ├─ I²C via ADS1115 (0x48) ─► pH · TDS (isolated) · dissolved O2 (fit later) · depth (pressure)
+  ├─ I²C via ADS1115 (0x49) ─► pH · TDS (isolated) · dissolved O2 (fit later) · depth (pressure)
   ├─ ADC (D0) ───────────────► turbidity, relative only
   ├─ 1-Wire (D1) ────────────► DS18B20 water temperature
-  └─ GPIO ───────────────────► leak probe (D2) · bottom contact (D8) · status LED (D9) · aux (D10)
+  └─ GPIO ───────────────────► leak probe (D2) · bottom contact (D8) · aux (D10)
 ```
 
 ## 3. Open decisions: ask first
@@ -72,7 +72,7 @@ These are not decided. Ask the user before building on an assumption about any o
   board fixes which Pico does what; nothing else is decided.
 - **Pi ↔ Pico A protocol over the header UART, and the Pico A ↔ Pico B link** (which also carries
   Pico B's traffic to and from the Pi): not defined yet. Nor is which of SBUS and the Pi link gets
-  Pico A's hardware UART0 (the other runs on a PIO UART).
+  Pico A's hardware UART0 (the other runs on a PIO UART; the schematic's notes suggest SBUS there).
 - **Pod firmware:** the planning record assumed MicroPython on the ESP32-S3. Nothing has been
   written.
 
@@ -149,38 +149,79 @@ re-deriving it. That is the mistake to avoid. Reading V2: §9.
 - When a commit touches a board, put the change against that board's numbers in the commit message.
   The baselines are in `Boat_PCB/CLAUDE.md`.
 
-## 5. Carrier (rev F): firmware reference
+## 5. Carrier (rev G): firmware reference
 
 ### 5.1 Safety and power rules
 
-- **Never power the Pi from the carrier and from USB-C at the same time.** The Pololu buck isn't
-  reverse-current tolerant, and the Pi's header 5 V pins become outputs when USB-C is attached. This
-  is unsolved in hardware, so for now it's a build rule (brief §4).
+- **Never plug power into the Pi's own USB-C while the Pi is on either board.** The Pi joins its USB-C
+  and its header's 5 V pins, nothing on the boards stands between those pins and the 5 V buck, and
+  the buck can't take current pushed back into its output. So it's the board or USB-C, never both:
+  tape over the Pi's USB-C socket. To run the Pi on a desk, take it off the board.
+- **The Pi can't tell what feeds its header, so it limits its USB ports to 600 mA.** Set
+  `usb_max_current_enable=1` in `config.txt` when it runs from either carrier.
+- **Set the A4988's current limit to 0.30 A per motor phase or less, and pick a motor with coils of
+  30 Ω or less.** It then takes about 0.2 A from +15V. U15 gives 0.5 A, and the pod takes about 0.13
+  A of it.
 - **The +3V3 rail is Pico A's 3V3 pin** (keep the load under 300 mA), as it was the Teensy's. Pico B's
   3V3 pin is left open, so two regulator outputs are never tied. So fit Pico A whenever Pico B runs:
   the sensors, pull-ups and RS-485 transceiver Pico B talks to are powered from Pico A.
-- **The GPS (J1) runs from +5V since 2026-11-04,** not +3V3: the M10-25Q is a 5 V module. Its UART
-  and I²C are still 3.3 V logic. Check that its TX idles at 3.3 V before plugging it in: Pico B's
-  GP5 isn't 5 V tolerant.
-- **The winch kill is fail-safe OFF, and its net name reads backwards.** Driving `WINCH_KILL`
-  (Pico A GP9) **high** turns the winch *on*: a BSS138 pulls the high-side P-FET's gate down. Low,
-  floating, or Pico A held in reset all leave the winch off, because a 4.7k pulls the net to ground
-  and a 10k holds the P-FET gate at its source.
-- **The board runs from 10S (30–42 V) since rev F.** J13 and J14 take the 10S bus, and so does
-  J11's sense tap. U15 makes +15V from it for the A4988 and the pod.
-- **The pod tether carries 15 V, not 5 V.** J2 pin 2 is U15's +15V through F1, and the pod regulates
-  its own 5 V. A pod board built for 5 V in will be destroyed by it.
+- **The GPS (J1) runs from +5V since 2026-11-04,** not +3V3: the M10-25Q is a 5 V module. F4, a 0.35
+  A resettable fuse, feeds it (F2 on V3.1), so a damaged GPS cable can't hold the 5 V rail down. A
+  dead short can still restart the Pi once, before the fuse trips. Its UART and I²C are still 3.3 V
+  logic. Check that its TX idles at 3.3 V before plugging it in: Pico B's GP5 only stands 5 V while
+  the Pico is powered.
+- **Sensors on an outside cable get their 3.3 V through 120 Ω:** J4's through R70 here, J9's through
+  R24 on V3.1, the pod's temperature probe through R19. A cut cable then can't take that board's 3.3
+  V down. **Never turn on the heater of the SHT45 on J4,** at any setting: R70 lets 23 mW through at
+  most, and the sensor resets.
+- **The winch has no power unless Pico A turns it on.** Driving `WINCH_EN` (Pico A GP9) **high**
+  turns it *on*: a BSS138 pulls the high-side P-FET's gate down. Low, floating, or Pico A held in
+  reset all leave the winch off, because a 4.7k pulls the net to ground and a 15k holds the P-FET
+  gate at its source. (Until rev G this net was called `WINCH_KILL`, which read backwards. The pin
+  and the polarity haven't changed.)
+- **The winch switch protects itself since rev G, so `WINCH_EN` can go high at any time.** It turns on
+  slowly (C38), so the winch controller's empty capacitors fill at about an amp, and Q6 and Q7 hold
+  the P-FET (Q1) off until C38 is ready for that. The winch has power within 0.2 s, however short the
+  pause was.
+- **Start the winch without a load.** Keep its throttle at zero until about 0.3 s after `WINCH_EN`
+  goes high: a controller that draws 10 A while Q1 is still turning on takes it past its datasheet
+  limit, and 5 A uses about 60 % of it. Every start warms Q1, so leave about a second between tries
+  and give up after a few.
+- **Keep `WINCH_EN` low while you plug anything into J14 or J16.** An empty winch controller pushed
+  into a live J16 pulls about 400 A through Q1 in simulation, more than it's rated for. The board is
+  built to survive a pack plugged into J14 with `WINCH_EN` high, but don't count on it. The
+  controller can have up to about 2200 µF at its input.
+- **The winch home switch is J19, into Pico A GP18 (rev G).** 10k pull-up, 1k series and 100 nF, the
+  same as V3.1's J14. Use a normally closed switch wired to open when the pod is home. **The pin then
+  reads high when the pod is home and low while the winch may wind in** (GP17 on V3.1 as well). A
+  broken wire reads high too, so it stops the winch instead of letting it pull the pod into the
+  frame.
+- **The board runs from 10S (30–42 V) since rev F,** on J13 and J14. U15 makes +15V from it for the
+  A4988 and the pod.
+- **The pod tether carries 15 V, not 5 V.** J2 pin 2 is U15's +15V, and the pod regulates its own 5
+  V. A pod board built for 5 V in will be destroyed by it.
 - **The 4S backup only runs the 5 V buck.** J18 joins A2's input through D13, diode-ORed with the
   10S rail through D12. On backup the winch, the stepper and the pod are off. U10's VBUS (the 10S
-  electronics rail) reads near 0 V then: that's how firmware can tell. The backup's own voltage isn't
-  sensed.
+  electronics rail) then reads 0 V or a few volts that leak back through D12, so firmware can tell
+  by a reading below 20 V. The backup's own voltage isn't sensed.
 - **The hull leak probes are excited, not biased.** Pico A's ADC1 and ADC2 (GP27, GP28) read the
   probes through 100k pull-ups that hang off GP22 (`LEAK_EXC`). Drive GP22 high only while
   sampling, then back low: a probe held at DC corrodes. A dry probe reads near 3.3 V; water pulls it
   toward ground.
 - **Keep any new pull-down at 8.2k or less.** The RP2350's input leakage (erratum E9) means a
-  pull-down above 8.2k can't hold a pin low against it. That is why R36 (`WINCH_KILL`) and R62
+  pull-down above 8.2k can't hold a pin low against it. That is why R36 (`WINCH_EN`) and R62
   (`TETHER_DE`) are 4.7k, not 10k.
+- **Call `adc_gpio_init()` on every ADC pin** before reading it (Arduino's `analogRead()` does it
+  for you). It turns off the pin's digital input, and with it that leakage and the default
+  pull-down, which would make a dry leak probe read as wet.
+- **The RP2350's watchdog is always on,** on every Pico that drives something: start it at boot
+  (100–250 ms) and feed it only from the main loop. PWM keeps running by itself when the code hangs,
+  so without a reset the winch and the ESCs stay at their last setting.
+- **Every negative meets at one bus bar:** the packs, both VESCs, J13 and J14. Make J13's negative
+  wire as thick as J14's, because a loose J14 negative sends the winch's current back through it.
+- **Set both VESCs in VESC Tool before the first water test:** regen (*battery current min*) −1 A or
+  0, *maximum input voltage* 45–46 V, *app timeout* 0.5 s or less. A full pack's protection board
+  can refuse braking current, and the boards' regulators only survive 50 V.
 
 ### 5.2 Pi ↔ Pico links
 
@@ -216,17 +257,17 @@ Pico's BOOTSEL and tap its reset for the UF2 bootloader (the Pi can pulse the re
 |---|---|
 | GP0 | Winch ESC PWM |
 | GP1 | SBUS (a UART0 RX pin, see §5.4) |
-| GP2–GP8 | A4988 DIR, STEP, SLEEP, MS3, MS2, MS1, EN |
-| GP9 | Winch kill (`WINCH_KILL`, high = winch on) |
+| GP2–GP8 | A4988 DIR, STEP, SLEEP (high = awake), MS3, MS2, MS1, EN (low = motor on; a 10k keeps it off) |
+| GP9 | Winch power (`WINCH_EN`, high = winch on) |
 | GP10 | WS2812 data (PIO, through U12) |
-| GP11 | 5 V power-good |
+| GP11 | 5 V power-good (high = good) |
 | GP14 / GP15 | CAN RX / TX (can2040) |
 | GP16 / GP17 | Pi link TX / RX (UART0) |
+| GP18 | Winch home switch (J19) |
 | GP20 / GP21 | Pico B link TX / RX (UART1) |
 | GP22 | Leak excite (`LEAK_EXC`) |
-| ADC0 (GP26) | 10S pack divider (J11) |
 | ADC1 / ADC2 (GP27 / GP28) | Leak L / R |
-| Free | GP12, GP13, GP18, GP19 |
+| Free | GP12, GP13, GP19, GP26 (ADC0) |
 
 **Pico B (U14): sensors**
 
@@ -237,7 +278,7 @@ Pico's BOOTSEL and tap its reset for the UF2 bootloader (the Pi can pulse the re
 | GP8 / GP9 | BNO085 INT / RST |
 | GP10 / GP11 | Pico A link TX / RX (PIO UART) |
 | GP12 / GP13 | I²C0 SDA / SCL to the TCA9548A |
-| GP14 | Mux reset |
+| GP14 | Reset for the mux and the BH1750 (`MUX_RST`, low = reset) |
 | GP16 / GP17 | Pod RS-485 (UART0) |
 | GP18 | RS-485 DE |
 | GP19 / GP20 | ADXL375 INT1 / INT2 |
@@ -250,22 +291,44 @@ Pico's BOOTSEL and tap its reset for the UF2 bootloader (the Pi can pulse the re
   - On the RP2350, can2040 needs Pico SDK 2.0 or later. It is GPLv3, so Pico A's firmware is GPL
     once it links it.
   - J3 is 1 CANH, 2 CANL, 3 GND, like V3.1's J3/J4. V2's CAN plug was 1 GND, 2 CANH, 3 CANL, so
-    re-pin a V2 cable before plugging it in.
-- **SBUS is the manual override.** Its 5 V branch is fused loosely on purpose so it can't
-  nuisance-trip. It goes to Pico A's GP1, which is a UART0 RX pin, but UART0 also carries the Pi link
-  on GP16/GP17 and can't take both: run SBUS or the Pi link on a PIO UART. Either way, invert SBUS
-  in the GPIO block (`gpio_set_inover`).
+    re-pin a V2 cable before plugging it in. The 120 Ω terminator (R61 here, R5 on V3.1) is always
+    in, because the board sits at one end of the bus.
+- **SBUS is the manual override.** Its 5 V comes through F3 (0.35 A), several times what a receiver
+  takes, so power no servos from the receiver. It goes to Pico A's GP1, which is a UART0 RX pin, but
+  UART0 also carries the Pi link on GP16/GP17 and can't take both: run SBUS or the Pi link on a PIO
+  UART (the schematic's notes put SBUS there). Either way, invert SBUS in the GPIO block
+  (`gpio_set_inover`).
+- **I²C map (Pico B):** the TCA9548A is at 0x70. Its channels: 0 BNO085 (0x4A), 1 ADXL375 (0x53), 2
+  free, 3 BH1750 (0x23), 4 the SHT45 on the board (0x44), 5 the SHT45 on J4 (0x44), 6 the two INA228s
+  (0x41 and 0x44), 7 the GPS module's compass.
+- **The BH1750 needs a reset after power-up.** Its DVI pin shares `MUX_RST` (rev G), so pulse Pico B's
+  GP14 low once at start-up, before talking to the light sensor. That resets the mux as well.
+- **Take heading from the GPS module's compass while the winch runs.** The BNO085 sits about 30 mm
+  from the winch's 20 A copper, and 10 A there shifts its field reading by an estimated 10–15 µT, a
+  fifth or more of the Earth's.
+- **The pod's ADS1115 is at 0x49** (pod rev C, ADDR to 3V3), so a TMP119 at 0x48 can share its bus.
+- **Set the pod's console to USB-Serial-JTAG.** The ESP32-S3 logs to UART0 by default, and UART0 is
+  the RS-485 link here, so log lines would land in the middle of frames.
+- **Turn on the pull-up of the RS-485 receive pin** (`gpio_pull_up`: Pico B GP17 here, GP1 on V3.1).
+  The transceiver lets go of that line while it transmits, and the RP2350's pads start with a
+  pull-down, so without it every frame you send is received as a break. The pod has a resistor for
+  this. Do the same on the RC and GPS receive pins (Pico A GP1 and Pico B GP5 here, GP9 and GP7 on
+  V3.1), so an unplugged cable doesn't look like data. SBUS idles the other way round, so an
+  unplugged receiver reads as a break that never ends: drop bytes with framing errors, and time the
+  link out on whole valid frames.
 - **The pod link is half-duplex RS-485, not a UART.** Pico B's UART0 (GP16 TX, GP17 RX) runs through
-  a THVD2410 (U13) onto J2 pins 3/4 (A/B). GP18 drives the transceiver's DE and ~RE (high =
+  an SN65HVD1780 (U13) onto J2 pins 3/4 (A/B). GP18 drives the transceiver's DE and ~RE (high =
   transmit); left alone, a 4.7k holds it in receive. The carrier end is terminated (120 Ω), so the
   pod end needs its own transceiver and a 120 Ω terminator too.
-- **Pack voltages:**
-  - **Drive side:** J11 taps the 10S bus for one ADC divider, no shunt, no INA228. The divider
-    (220k/13k) reads on Pico A's ADC0 (GP26), with C4 at the pin (brief §3): a full 10S pack (42 V)
-    reads 2.34 V, and it has room up to 12S. If you want drive current, get it from the VESCs over CAN.
-  - **Electronics and winch feeds:** their voltages come from the INA228s (VBUS, on each shunt's
-    load side): U10 at 0x41 and U11 at 0x44, both on mux channel 6. Both read the same 10S bus while
-    it's connected.
+- **The pod link runs at 115,200 baud or slower,** on both boards and the pod: the SN65HVD1780 is a
+  slow chip. On a Pico, raise DE about 20 µs before the first byte, and drop it only once the last
+  stop bit is out (`uart_tx_wait_blocking()`). On the pod, let ESP-IDF's UART driver switch DE (its
+  RS-485 half-duplex mode). It raises DE only just before the first bit, so start the pod's frames
+  with a throw-away 0xFF byte. At both ends, wait at least 20 µs after a frame before answering it.
+- **Pack voltage and current:** two INA228s on mux channel 6 measure the 10S bus: U10 (0x41) on the
+  electronics feed and U11 (0x44) on the winch feed. Their voltage input (VBUS) sits on each shunt's
+  load side. Both shunts are 2 mΩ. For the drives' current, and for the pack voltage straight on Pico
+  A, use what the VESCs report over CAN.
 
 ### 5.5 Mounting
 
@@ -282,17 +345,17 @@ checks are in `docs/v3/V3_1_STARTER_CARRIER.md`. What the firmware has to respec
 
 | Function | Pins | Rule |
 |---|---|---|
-| Firmware | | C++ (Arduino-Pico or the Pico SDK) |
+| Firmware | | C++ (Arduino-Pico or the Pico SDK), hardware watchdog always on (§5.1) |
 | Power | J1, ADC0 (GP26) | One 10S Li-ion pack (30–42 V) powers everything through J1. Pack voltage through 100k/7.5k: V_pack = V_adc × 14.33 |
-| Pod power | J5, GP19 | The pod gets 15 V from J5, never the pack. GP19 high switches it off; low (the default) is on |
+| Pod power | J5 | The pod gets 15 V from J5, never the pack. It's on whenever the board is on |
 | CAN | GP10 RX, GP11 TX | On the PIO with can2040, through a TJA1051T/3 |
-| RS-485 to the pod | GP0 TX, GP1 RX (UART0), GP2 DE + ~RE | Drive GP2 high to transmit |
-| RC | GP8 TX, GP9 RX (UART1) | For SBUS, invert RX on GP9 in the GPIO block |
-| GPS | GP6 TX, GP7 RX (PIO UART) | Its compass is on I²C0 |
-| I²C0 | GP4 / GP5 | The GPS compass, the SHT41 module on the underside (0x44, 3.3 V only: it has no regulator) and the Qwiic TMP119 (0x48) |
+| RS-485 to the pod | GP0 TX, GP1 RX (UART0), GP2 DE + ~RE | 115,200 baud or slower. Drive GP2 high to transmit, and turn on GP1's pull-up (§5.4) |
+| RC | GP8 TX, GP9 RX (UART1) | For SBUS, invert RX on GP9 in the GPIO block. Turn on GP9's pull-up |
+| GPS | GP6 TX, GP7 RX (PIO UART) | Its compass is on I²C0. Fed 5 V through F2. Turn on GP7's pull-up |
+| I²C0 | GP4 / GP5 | The GPS compass, the SHT41 module on the underside (0x44, 3.3 V only: it has no regulator) and, if J9 is fitted, a Qwiic TMP119 (0x48, its 3.3 V through R24) |
 | Leak probes | GP18 excite, ADC1 (GP27), ADC2 (GP28) | Excited, as on the carrier: drive GP18 high only while sampling |
 | ESC PWM | Winch GP16, drive L/R GP14/GP15 | The headers' middle pin is open, so an ESC's BEC can't back-feed the 5 V rail |
-| Pi | | The Pi header carries power only, and the Pi reaches the Pico over USB. Never power the Pi from the board and from its USB-C at the same time |
+| Pi | | The Pi header carries power only, and the Pi reaches the Pico over USB. Never plug power into the Pi's own USB-C on this board (§5.1) |
 
 ## 7. Tooling
 

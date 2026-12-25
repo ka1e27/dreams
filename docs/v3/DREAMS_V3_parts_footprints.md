@@ -1,5 +1,6 @@
 > **Planning record, stored verbatim.** This is the BOM as written during the August 2026 V3
-> PCB-planning session, before the library was built. The text below the rule is unmodified.
+> PCB-planning session, before the library was built. Apart from the boxes marked "Updated", the text
+> below the rule is unmodified.
 >
 > The "KiCad?" and "Link" columns are now history. Every part resolves from the project library or
 > from stock KiCad; see
@@ -9,9 +10,9 @@
 > For example, the board fits **two** INA228s, not three, and the GPS lands on a JST-XH cable
 > connector.
 >
-> **The POD PCB section is superseded (2026-09-25).** The tether carries pack voltage, so the pod
-> has a Pololu buck and a 3.3 V LDO rather than "no external LDO". The link is RS-485 through a
-> THVD2410, and the sensors are a DFRobot test-phase set. See
+> **The POD PCB section is superseded (2026-09-25).** The tether carries 15 V (never the pack's
+> voltage), so the pod has its own 5 V converter; 3.3 V comes from the XIAO. The link is
+> RS-485 through an SN65HVD1780, and the sensors are a DFRobot test-phase set. See
 > [`V3_DESIGN_BRIEF.md`](V3_DESIGN_BRIEF.md) §5 and `Boat_PCB/Pod_PCB_V3/`.
 
 ---
@@ -31,6 +32,36 @@
 
 ### Core compute
 
+> **Updated 2026-12-24 (board review: carrier rev G, V3.1 rev B, pod rev C).** The boards share one
+> short list of parts now, all of them at DigiKey. What the resistor, ceramic, header and JST-XH kits
+> hold isn't listed. Nor are the Pololu D36V50F5 (V3.1 U1, carrier A2), V3.1's SHT41 module (J8), the
+> reset buttons, V3.1's Qwiic socket (J9) and the carrier's sensors, logic chips, LEDs and A4988.
+>
+> | Part | V3.1 | Pod | Carrier |
+> |---|---|---|---|
+> | RECOM R-78HB15-0.5, 15 V 0.5 A | U2 | | U15 |
+> | Murata OKI-78SR-5/1.5-W36-C, 5 V 1.5 A | | U1 | |
+> | TI SN65HVD1780DR, RS-485 (THVD2410DR fits too and is better, when it's in stock) | U5 | U4 | U13 |
+> | Nichicon UPW1J101MPD, 100 µF 63 V low-ESR | C1 | C1 | C1, C2, C26 |
+> | Rubycon 35ZLH470MEFC10X16, 470 µF 35 V (on hand) | C3 | | C25, C30 |
+> | Littelfuse 1206L035/16YR, resettable fuse | F2, F3 | | F2, F3, F4 |
+> | Littelfuse 0154002.DRT, 2 A slow fuse in a holder | F1 | | |
+> | Infineon IRF9540NPBF, P-FET | Q1 | | |
+> | SMBJ43A, 43 V TVS | D2 | | D3, D4 |
+> | MCC B5819W-TP, 40 V 1 A Schottky | D3 | D1, D3 | D10, D11 |
+> | Diodes Inc. B360B, 60 V 3 A Schottky | | | D12, D13, D16 |
+> | Adafruit 1979, 23 mm 2×20 header | J2 | | J12 (with a 4079) |
+> | Raspberry Pi SC1632, Pico 2 with its headers on | U3 | | U1, U14 |
+> | Seeed 113991114, XIAO ESP32-S3 | | U3 | |
+> | SparkFun 10474, XT60 pair | J1 | | J13, J14, J16 |
+>
+> The carrier's winch switch is a Littelfuse IXTP96P085T (Q1) and adds 1× 1 µF 100 V X7R 1206 (C38),
+> 1× 100 nF 50 V 0805 (C39), 2× 1N4148W (D2, D15), 1× BC846B, 1× BC856B (Q6, Q7) and six 0805
+> resistors (R71 to R76). R70, in the outside sensor's 3.3 V, is a seventh. R32 and R33 are both a
+> Vishay WSLF25122L000FEA (2 mΩ). No longer used: the Pololu D36V6F5 and D36V6F15, THVD2410DR,
+> SUP90P06-09L, AP2112K-3.3, NUP2105L, SMBJ5.0A, SMBJ24A, 1N5245B, the Bel Fuse PTCs and the TR5 fuse
+> socket.
+>
 > **Updated 2026-10-14 (rev F, 10S power):** the carrier now runs from 10S Li-ion. New: 1× Pololu D36V6F15
 > (U15, `Pololu_D36V6F5`), 2× Diodes Inc. B360B (D12, D13, `D_SMB`), 1× JST-VH 2-pin (J18, the 4S backup).
 > Changed: D3/D4 SMBJ24A → SMBJ43A, Q1 IPP120P04P4L-03 → Vishay SUP90P06-09L, C1/C2/C26 → 100 µF 63 V,
@@ -57,7 +88,7 @@ Bought for V2's CAN circuit. Use them before ordering more:
 | Part | Qty | Where it goes |
 |---|---|---|
 | NXP **TJA1051T/3,118** CAN transceiver, SO-8 | 3 | V3 U3 and V3.1 U4; one spare |
-| Rubycon **35ZLH470MEFC10X16**, 470 µF 35 V, 10 × 16 mm, 5 mm leads | 5 | V3 C25 only, on the 15 V A4988 supply; four spare. Since rev F (10S) C1, C2 and C26 are 100 µF 63 V: a 10S pack reaches 42 V, as on V3.1 |
+| Rubycon **35ZLH470MEFC10X16**, 470 µF 35 V, 10 × 16 mm, 5 mm leads | 5 | V3.1 C3, and C25 and C30 on the carrier; two spare. Never on the 10S side: a full pack is 42 V |
 | Microchip **MCP2515-I/P** CAN controller, DIP-18 | 3 | Spare: V3 and V3.1 run CAN on can2040 |
 | ECS **ECS-80-20-4X** crystal, 8 MHz, 20 pF | 4 | Spare: they were for the MCP2515 |
 

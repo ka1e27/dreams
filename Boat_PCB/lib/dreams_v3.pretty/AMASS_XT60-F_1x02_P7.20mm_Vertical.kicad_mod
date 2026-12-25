@@ -249,7 +249,7 @@
 	(pad "1" thru_hole roundrect
 		(at 0 0)
 		(size 6 6)
-		(drill 4.5)
+		(drill 4.8)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
 		(roundrect_rratio 0.25)
@@ -258,7 +258,7 @@
 	(pad "2" thru_hole circle
 		(at 7.2 0)
 		(size 6 6)
-		(drill 4.5)
+		(drill 4.8)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
 		(uuid "46a65bb1-0b46-4621-ae42-2083c91406e4")
