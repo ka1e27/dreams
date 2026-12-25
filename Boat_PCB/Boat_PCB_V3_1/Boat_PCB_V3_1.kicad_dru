@@ -1,0 +1,11 @@
+(version 1)
+
+# Boat_PCB_V3_1 custom design rules.
+
+# 42 V spacing. A full 10S pack is 42 V. IPC-2221B asks for 0.13 mm between coated outer conductors at 31-50 V,
+# 0.4 mm between bare component pads and 0.6 mm between bare conductors. This board lives in a damp hull and gets
+# soldered by hand, so the largest of those is used for everything on the outer layers.
+(rule "42V spacing"
+	(layer outer)
+	(constraint clearance (min 0.6mm))
+	(condition "(A.NetName == '/VBAT_IN' || A.NetName == '/VBAT_F' || A.NetName == '/VBAT' || A.NetName == '/PFET_G' || A.NetName == 'unconnected-(U1-VRP-Pad9)' || A.NetName == 'unconnected-(U1-VRP-Pad10)' || A.NetName == 'unconnected-(U1-EN-Pad11)') && !(B.NetName == '/VBAT_IN' || B.NetName == '/VBAT_F' || B.NetName == '/VBAT' || B.NetName == '/PFET_G' || B.NetName == 'unconnected-(U1-VRP-Pad9)' || B.NetName == 'unconnected-(U1-VRP-Pad10)' || B.NetName == 'unconnected-(U1-EN-Pad11)')"))

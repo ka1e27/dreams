@@ -21,12 +21,6 @@
 	(constraint clearance (min 0.25mm))
 	(condition "A.NetClass == '5V' && B.NetClass != '5V' && A.Type != 'Pad' && B.Type != 'Pad'"))
 
-# 12S drive tap runs at 50.4V max. IPC-2221 wants ~0.2mm for 50-100V on an uncoated
-# external layer; 0.6mm is deliberate margin for a humid marine enclosure.
-(rule "12S HV creepage"
-	(constraint clearance (min 0.6mm))
-	(condition "A.NetClass == 'HV_12S' && B.NetClass != 'HV_12S' && A.Type != 'Pad' && B.Type != 'Pad'"))
-
 # Winch return must not be pushed through the 0.5oz inner plane.
 (rule "winch track width floor"
 	(constraint track_width (min 3.0mm))
@@ -44,3 +38,17 @@
 # the Default class), each INA228's VBUS is tied to its IN- sense net, and the old 0.2 mm
 # Kelvin bridges are gone. No WINCH_PWR track remains on the board, so this rule should
 # report zero hits; any hit is a real under-width power track.
+
+# 42 V spacing. A full 10S pack is 42 V. IPC-2221B asks for 0.13 mm between coated outer conductors at 31-50 V,
+# 0.4 mm between bare component pads and 0.6 mm between bare conductors. This board lives in a damp hull and gets
+# soldered by hand, so the largest of those is used for everything on the outer layers.
+(rule "42V spacing"
+	(layer outer)
+	(constraint clearance (min 0.6mm))
+	(condition "(A.NetName == '/SH_ELEC_P' || A.NetName == '/SH_WINCH_P' || A.NetName == '/+VELEC' || A.NetName == '/+VWINCH' || A.NetName == '/WINCH_SW' || A.NetName == '/+VLOGIC' || A.NetName == '/WINCH_GATE' || A.NetName == '/WINCH_GDRV' || A.NetName == '/WINCH_SS' || A.NetName == '/WINCH_SSR' || A.NetName == '/HOLD_B6' || A.NetName == '/HOLD_C6' || A.NetName == '/HOLD_B7' || A.NetName == '/ELEC_SHUNT_P' || A.NetName == '/ELEC_SHUNT_N' || A.NetName == '/WINCH_SHUNT_P' || A.NetName == '/WINCH_SHUNT_N' || A.NetName == 'unconnected-(A2-VRP-Pad9)' || A.NetName == 'unconnected-(A2-VRP-Pad10)' || A.NetName == 'unconnected-(A2-EN-Pad11)') && !(B.NetName == '/SH_ELEC_P' || B.NetName == '/SH_WINCH_P' || B.NetName == '/+VELEC' || B.NetName == '/+VWINCH' || B.NetName == '/WINCH_SW' || B.NetName == '/+VLOGIC' || B.NetName == '/WINCH_GATE' || B.NetName == '/WINCH_GDRV' || B.NetName == '/WINCH_SS' || B.NetName == '/WINCH_SSR' || B.NetName == '/HOLD_B6' || B.NetName == '/HOLD_C6' || B.NetName == '/HOLD_B7' || B.NetName == '/ELEC_SHUNT_P' || B.NetName == '/ELEC_SHUNT_N' || B.NetName == '/WINCH_SHUNT_P' || B.NetName == '/WINCH_SHUNT_N' || B.NetName == 'unconnected-(A2-VRP-Pad9)' || B.NetName == 'unconnected-(A2-VRP-Pad10)' || B.NetName == 'unconnected-(A2-EN-Pad11)')"))
+
+# U10 and U11 have 0.5 mm pin pitch, so their own pins can't keep that distance.
+(rule "42V spacing at the 0.5 mm pitch chips"
+	(layer outer)
+	(constraint clearance (min 0.15mm))
+	(condition "(A.NetName == '/SH_ELEC_P' || A.NetName == '/SH_WINCH_P' || A.NetName == '/+VELEC' || A.NetName == '/+VWINCH' || A.NetName == '/WINCH_SW' || A.NetName == '/+VLOGIC' || A.NetName == '/WINCH_GATE' || A.NetName == '/WINCH_GDRV' || A.NetName == '/WINCH_SS' || A.NetName == '/WINCH_SSR' || A.NetName == '/HOLD_B6' || A.NetName == '/HOLD_C6' || A.NetName == '/HOLD_B7' || A.NetName == '/ELEC_SHUNT_P' || A.NetName == '/ELEC_SHUNT_N' || A.NetName == '/WINCH_SHUNT_P' || A.NetName == '/WINCH_SHUNT_N' || A.NetName == 'unconnected-(A2-VRP-Pad9)' || A.NetName == 'unconnected-(A2-VRP-Pad10)' || A.NetName == 'unconnected-(A2-EN-Pad11)') && !(B.NetName == '/SH_ELEC_P' || B.NetName == '/SH_WINCH_P' || B.NetName == '/+VELEC' || B.NetName == '/+VWINCH' || B.NetName == '/WINCH_SW' || B.NetName == '/+VLOGIC' || B.NetName == '/WINCH_GATE' || B.NetName == '/WINCH_GDRV' || B.NetName == '/WINCH_SS' || B.NetName == '/WINCH_SSR' || B.NetName == '/HOLD_B6' || B.NetName == '/HOLD_C6' || B.NetName == '/HOLD_B7' || B.NetName == '/ELEC_SHUNT_P' || B.NetName == '/ELEC_SHUNT_N' || B.NetName == '/WINCH_SHUNT_P' || B.NetName == '/WINCH_SHUNT_N' || B.NetName == 'unconnected-(A2-VRP-Pad9)' || B.NetName == 'unconnected-(A2-VRP-Pad10)' || B.NetName == 'unconnected-(A2-EN-Pad11)') && ((A.intersectsCourtyard('U10') && B.intersectsCourtyard('U10')) || (A.intersectsCourtyard('U11') && B.intersectsCourtyard('U11')))"))

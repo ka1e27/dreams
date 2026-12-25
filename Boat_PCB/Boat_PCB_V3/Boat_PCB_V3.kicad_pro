@@ -666,25 +666,6 @@
       },
       {
         "bus_width": 12,
-        "clearance": 0.5,
-        "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "name": "HV_12S",
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 9,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.3,
-        "tuning_profile": "",
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
-        "wire_width": 6
-      },
-      {
-        "bus_width": 12,
         "clearance": 0.15,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
@@ -741,10 +722,6 @@
         "pattern": "+5V"
       },
       {
-        "netclass": "ELEC_PWR",
-        "pattern": "/POD_VPACK"
-      },
-      {
         "netclass": "5V_FUSED",
         "pattern": "/LED_5V"
       },
@@ -797,8 +774,20 @@
         "pattern": "/CANL"
       },
       {
-        "netclass": "HV_12S",
-        "pattern": "/PACK_RAW"
+        "netclass": "ELEC_PWR",
+        "pattern": "/+15V"
+      },
+      {
+        "netclass": "ELEC_PWR",
+        "pattern": "/+VLOGIC"
+      },
+      {
+        "netclass": "ELEC_PWR",
+        "pattern": "/+VBACKUP"
+      },
+      {
+        "netclass": "ELEC_PWR",
+        "pattern": "/VMOT"
       }
     ]
   },
