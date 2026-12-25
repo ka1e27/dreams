@@ -14,11 +14,11 @@ from typo import tidy  # noqa: E402
 SITE = Path(__file__).resolve().parents[1]
 data = json.loads((SITE / "media" / "v3-carrier-callouts.json").read_text(encoding="utf-8"))
 
-# Site-specific wording (V3 doesn't use the winch; the hardware stays for later sampling)
+# Site-specific wording (the first tests don't use the winch; the full V3 will lower the pod with it)
 DETAIL = {
-    "power-in": "Two XT60 connectors take the boat's 10S battery bus: one feed for the electronics, and one for the winch used in the later sample-collection stage. A 5 V buck regulator module on the left powers the Pi and both Picos.",
+    "power-in": "Two XT60 connectors take the boat's 10S battery bus: one feed for the electronics, and one for the winch that will lower the sensor pod. A 5 V buck regulator module on the left powers the Pi and both Picos.",
     "power-monitors": "Two INA228 chips with shunt resistors measure voltage and current on the electronics and winch feeds.",
-    "winch-kill": "A P-channel MOSFET switches power to the winch controller and fails safe: if the control Pico resets or loses power, the winch is off. Kept on the board for the later sample-collection stage.",
+    "winch-kill": "A P-channel MOSFET switches power to the winch controller and fails safe: if the control Pico resets or loses power, the winch is off. The first tests don't use the winch.",
 }
 
 
