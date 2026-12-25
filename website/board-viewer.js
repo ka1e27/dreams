@@ -20,7 +20,7 @@ if (stage) {
 async function start() {
   const [THREE, { OrbitControls }, { GLTFLoader }, { DRACOLoader }, { RoomEnvironment }, stops] = await Promise.all([
     import('three'), import('three/addons/controls/OrbitControls.js'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/loaders/DRACOLoader.js'),
-    import('three/addons/environments/RoomEnvironment.js'), fetch('media/v3-carrier-callouts.json?v=76410e58').then(r => r.json())]);
+    import('three/addons/environments/RoomEnvironment.js'), fetch('media/v3-carrier-callouts.json?v=e2494c6d').then(r => r.json())]);
   const canvas = $('bt-view'), list = $('bt-list'), pinBox = $('bt-pins');
   for (const s of stops) {
     const tip = $('tip-' + s.id);                          // the numbered picture's own words, so the two always say the same
@@ -42,7 +42,7 @@ async function start() {
 
   /* the model */
   const draco = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
-  const gltf = await new GLTFLoader().setDRACOLoader(draco).loadAsync('media/v3-carrier.glb?v=55f6283e');
+  const gltf = await new GLTFLoader().setDRACOLoader(draco).loadAsync('media/v3-carrier.glb?v=42815dd5');
   const root = gltf.scene;
   root.updateMatrixWorld(true);
   /* the bare board is the widest flat piece; callouts are measured from its outline */
