@@ -19,13 +19,13 @@
       "J12"
     ],
     "side": "top",
-    "x": 0.5639,
-    "y": 0.4219
+    "x": 0.564,
+    "y": 0.4224
   },
   {
     "id": "can",
     "label": "CAN link to motor controllers",
-    "detail": "TJA1051 transceiver and a 3-pin connector to the two VESC motor controllers, plus a jumper for the 120 Ω terminator.",
+    "detail": "TJA1051 transceiver and a 3-pin connector to the two VESC motor controllers, plus the 120 Ω terminator for this end of the bus.",
     "refs": [
       "U3",
       "J3",
@@ -50,7 +50,7 @@
   {
     "id": "pod-link",
     "label": "Sensor-pod link (RS-485)",
-    "detail": "THVD2410 transceiver and a 4-pin connector for the tether to the water-sensing pod. The same cable carries 15 V to power the pod.",
+    "detail": "SN65HVD1780 transceiver and a 5-pin connector for the tether to the water-sensing pod. The same cable carries 15 V to power the pod.",
     "refs": [
       "U13",
       "J2"
@@ -67,20 +67,20 @@
       "J1"
     ],
     "side": "top",
-    "x": 0.9697,
+    "x": 0.9699,
     "y": 0.2539
   },
   {
     "id": "sbus",
     "label": "RC receiver input (SBUS)",
-    "detail": "3-pin socket for the radio-control receiver, the manual override. Its 5 V supply is fused loosely so it never nuisance-trips.",
+    "detail": "3-pin socket for the radio-control receiver, the manual override. Its 5 V supply has its own resettable fuse.",
     "refs": [
       "J7",
       "F3"
     ],
     "side": "top",
-    "x": 0.3301,
-    "y": 0.9571
+    "x": 0.33,
+    "y": 0.9604
   },
   {
     "id": "power-in",
@@ -92,13 +92,13 @@
       "A2"
     ],
     "side": "top",
-    "x": 0.174,
-    "y": 0.0639
+    "x": 0.1736,
+    "y": 0.0641
   },
   {
     "id": "power-monitors",
     "label": "Battery monitors (INA228)",
-    "detail": "Two INA228 chips with shunt resistors measure voltage and current on the electronics pack and the winch pack.",
+    "detail": "Two INA228 chips with shunt resistors measure voltage and current on the electronics and winch feeds.",
     "refs": [
       "U10",
       "U11",
@@ -106,21 +106,21 @@
       "R33"
     ],
     "side": "top",
-    "x": 0.1126,
-    "y": 0.2172
+    "x": 0.1147,
+    "y": 0.2173
   },
   {
     "id": "winch-kill",
     "label": "Winch safety cut-off",
-    "detail": "A P-channel MOSFET switches power to the winch controller and fails safe: if the Teensy resets or loses power, the winch is off. A red LED shows it is live.",
+    "detail": "A P-channel MOSFET switches power to the winch controller and fails safe: if the control Pico resets or loses power, the winch is off. Kept on the board for the later sample-collection stage.",
     "refs": [
       "Q1",
       "Q2",
       "D9"
     ],
     "side": "top",
-    "x": 0.3808,
-    "y": 0.1843
+    "x": 0.3845,
+    "y": 0.1837
   },
   {
     "id": "backup",
@@ -131,7 +131,7 @@
       "D13"
     ],
     "side": "top",
-    "x": 0.0418,
-    "y": 0.5037
+    "x": 0.0417,
+    "y": 0.5034
   }
 ]

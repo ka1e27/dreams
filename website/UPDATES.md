@@ -81,7 +81,7 @@ We ran our first computer simulations of water flowing around the boat (CFD). At
 PCBWay started sponsoring our circuit boards. We designed V3.1, a simpler starter circuit board to get the boat on the water sooner, and updated the full V3 board: it now uses two Raspberry Pi Pico 2 controllers, runs from two battery packs, and is smaller, at 122.1 × 95.5 mm. We also picked the drive motors, put the boat's 3D model on our Boat page, and Logan Chen joined the team to run our marketing.
 
 ![V3.1, the starter board, in 3D](img/upd-2026-10-12-iso-1600.jpg)
-![The full V3 circuit board, now 122.1 × 95.5 mm](img/v3-carrier-iso-900.png)
+![The full V3 circuit board, now 122.1 × 95.5 mm](img/upd-2026-10-16-carrier-rev-f.png)
 ![The V3 boat's 3D model, from the Boat page](media/boat-v3-poster.png)
 
 - PCBWay started sponsoring our circuit boards.
@@ -111,7 +111,7 @@ We launched this website, with the boat, a build log of every version and the V3
 We finished revision D of the V3 main circuit board: 130.6 × 101.5 mm, 4 layers and 126 parts, passing all its automated design checks. We also updated the circuit board for the sensor pod, the unit that carries the water sensors, to revision B after a design review.
 
 ![The V3 main circuit board, revision D](img/upd-2026-10-02-carrier-rev-d.png)
-![The sensor pod's circuit board](img/v3-pod-iso-900.png)
+![The sensor pod's circuit board](img/upd-2026-10-02-pod-rev-b.png)
 
 - Finished the V3 main circuit board, revision D: 130.6 × 101.5 mm, 4 layers and 126 parts, passing all its automated design checks.
 - Updated the sensor pod's circuit board to revision B after a design review.
