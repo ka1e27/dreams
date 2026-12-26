@@ -2,7 +2,8 @@
    media/boat-v3.glb is converted from a STEP export of our SolidWorks model: nine parts, metres, Y up; the
    colours are set here. media/drive.glb is one drive from our SolidWorks part of it (tools/make_models.py builds it
    in the port hull's place), and goes on both hulls. Rotate the boat, pull it apart, slice it bow to stern or port
-   to starboard, float it at its design waterline, run its drives, and read why each part is built the way it is.
+   to starboard, float it at its design waterline, run its drives, see the wake it leaves (media/wake.bin, from
+   tools/make_wake.py), and read why each part is built the way it is.
    three.js (pinned by the import map in boat.html) loads only when the section comes near the screen. */
 
 /* ---------- content ---------- */
@@ -119,9 +120,10 @@ const pitchOf = teeth => teeth * 3 / (2 * Math.PI);
 /* turns of the propeller a second (the motor makes twice as many): about half what it does at cruising speed, because any faster a
    screen can't keep up and it seems to stop or run backwards */
 const SPIN = 7.5, SPIN_CALM = 1.5;
+const PACE = 0.64;                                         // how fast the water goes past, metres a second: half of 2.5 knots, like the drives
 const TRAIL = [0.5, 0.36, 0.23, 0.11];                      // the propeller's blur: fainter copies of it between one frame and the next
 const WATERLINE = -0.13;                                   // the design waterline, from the top of the hulls: 118 mm of hull under water
-const VIEWS = { iso: [1, 0.62, -0.62], side: [1, 0.04, 0], bow: [0.3, 0.2, -1], top: [0, 1, 0.012], below: [0.25, -1, 0.05], water: [1, 0.36, -0.72], stern: [0.62, 0.3, 1], cutz: [0.45, 0.42, -1], cutx: [-1, 0.36, 0.3] };
+const VIEWS = { iso: [1, 0.62, -0.62], side: [1, 0.04, 0], bow: [0.3, 0.2, -1], top: [0, 1, 0.012], below: [0.25, -1, 0.05], water: [1, 0.36, -0.72], stern: [0.62, 0.3, 1], wake: [0.4, 0.56, 1], cutz: [0.45, 0.42, -1], cutx: [-1, 0.36, 0.3] };
 /* layer views: the cut keeps what lies aft of it (z) or to starboard of it (x) */
 const CUTS = { z: { normal: [0, 0, 1], start: 0.143, view: 'cutz' }, x: { normal: [1, 0, 0], start: -0.25, view: 'cutx' } };
 
@@ -146,7 +148,7 @@ function renderCard(id) {
   if (!p) {
     card.innerHTML = '<div class="bx-top"><p class="label">The whole boat</p><div class="bx-title"><h3>D.R.E.A.M.S V3</h3><span class="chip incad">In CAD</span></div></div>' +
       `<dl class="bx-facts">${OVERVIEW.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` +
-      '<p class="bx-hint">Pick a part on the boat or in the list to see what it is and why it’s built that way. Pull the boat apart, float it, run its drives, or turn on a layer view and slide the cut to look inside the hulls and the bridge.</p>';
+      '<p class="bx-hint">Pick a part on the boat or in the list to see what it is and why it’s built that way. Pull the boat apart, float it and run its drives to see its wake, or turn on a layer view and slide the cut to look inside the hulls and the bridge.</p>';
     return;
   }
   const hist = p.history.length ? `<h4>How it changed</h4><ol class="bx-history">${p.history.map(([v, t]) => `<li${v === 'V3' ? ' class="now"' : ''}><span class="v">${v}</span><span>${esc(t)}</span></li>`).join('')}</ol>` : '';
@@ -256,7 +258,7 @@ async function start() {
 
   const meshes = [], caps = [], edgeCache = {}, pieces = [], props = [];
   const box = new THREE.Box3();
-  let ptsAll = [], ptsApart = [], owner = [], chase = null, needs = true, explodeTarget = 0, explode = 0, tween = null, cutAxis = null, sweeping = false, edgesShown = null;
+  let ptsAll = [], ptsApart = [], owner = [], chase = null, needs = true, explodeTarget = 0, explode = 0, tween = null, cutAxis = null, sweeping = false, edgesShown = null, aim = null;
 
   function size() {
     const w = stage.clientWidth, h = stage.clientHeight;
@@ -306,8 +308,10 @@ async function start() {
   }
 
   function goTo(name, instant) {
-    const f = frameFor(VIEWS[name], 0.84, pointsAt(explodeTarget, 1));
-    chase = null;
+    const pts = pointsAt(explodeTarget, 1);
+    if (floating && running && wakeMap) for (const x of [-1, 1]) pts.push(new THREE.Vector3(x * 0.25, 0, -0.6), new THREE.Vector3(x * 0.6, WATERLINE, 1.3));   // with its bow wave and some of its wake
+    const f = frameFor(VIEWS[name], 0.84, pts);
+    chase = null; aim = name;
     document.querySelectorAll('.bx-views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
     tween = { from: camera.position.clone(), to: f.pos, fromT: controls.target.clone(), toT: f.target, t0: performance.now(), dur: instant || reduceMotion ? 0 : 750 };
   }
@@ -519,7 +523,8 @@ async function start() {
 
   /* load the model */
   const loader = new GLTFLoader();
-  const [gltf, driveGltf] = await Promise.all([loader.loadAsync('media/boat-v3.glb?v=1129fcf5').catch(() => null), loader.loadAsync('media/drive.glb?v=26b37232').catch(() => null)]);
+  const [gltf, driveGltf, wakeData] = await Promise.all([loader.loadAsync('media/boat-v3.glb?v=1129fcf5').catch(() => null), loader.loadAsync('media/drive.glb?v=26b37232').catch(() => null),
+    fetch('media/wake.bin?v=7b119648').then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null)]);
   if (!gltf) { fail('The 3D model didn’t load. Reload the page to try again.'); return; }
   const root = gltf.scene;
   root.traverse(o => {
@@ -554,39 +559,81 @@ async function start() {
   sun.position.copy(center).add(new THREE.Vector3(0.9, 2.6, -0.7).multiplyScalar(radius));
   sun.target.position.copy(center);
   const sc = sun.shadow.camera; sc.left = sc.bottom = -radius * 1.6; sc.right = sc.top = radius * 1.6; sc.near = 0.1; sc.far = radius * 8; sc.updateProjectionMatrix();
-  controls.minDistance = radius * 0.3; controls.maxDistance = radius * 7;
+  controls.minDistance = radius * 0.3; controls.maxDistance = radius * 10;
 
   /* ---------- on the water ---------- */
-  const POND = 1.5, waterU = { uT: { value: 0 }, uFlow: { value: 0 }, uRun: { value: 0 }, uOn: { value: 0 }, uMid: { value: new THREE.Vector2(0, center.z) }, uSun: { value: new THREE.Vector3(-0.5, 0.8, -0.35).normalize() } };
-  const RIPPLE = `uniform float uT, uFlow;
-    float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
-    float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y); }
-    float swell(vec2 p) { p.y -= uFlow; return noise(p * 7. + vec2(uT * .5, uT * .35)) + .5 * noise(p * 16. - vec2(uT * .7, -uT * .5)) + .25 * noise(p * 37. + vec2(-uT, uT * 1.2)); }`;
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(POND * 2, POND * 2, 110, 110).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
-    uniforms: waterU, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    vertexShader: `${RIPPLE} varying vec3 vP; void main() { vec4 w = modelMatrix * vec4(position, 1.); w.y += (swell(w.xz) - .87) * .009; vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `${RIPPLE} varying vec3 vP; uniform float uRun, uOn; uniform vec2 uMid; uniform vec3 uSun;
-    void main() {
-      vec2 p = vP.xz; float h0 = swell(p);
-      vec2 g = vec2(swell(p + vec2(.012, 0.)) - h0, swell(p + vec2(0., .012)) - h0);
-      vec3 n = normalize(vec3(-g.x * 1.1, 1., -g.y * 1.1)), v = normalize(cameraPosition - vP);
-      float f = pow(1. - abs(dot(n, v)), 2.4), glint = pow(max(dot(n, normalize(v + uSun)), 0.), 220.) * .8, foam = 0.;
-      for (int i = 0; i < 2; i++) {                        // the wash behind each propeller
-        float d = p.y - .56, w = .05 + max(d, 0.) * .13, x = (p.x - (i == 0 ? -.25 : .25)) / w;
-        foam += exp(-x * x) * smoothstep(-.02, .06, d) * exp(-max(d, 0.) * 1.5) * smoothstep(.42, .86, noise(vec2(p.x * 46., (p.y - uFlow * 1.6) * 24.)) * .7 + noise(vec2(p.x * 21., (p.y - uFlow * 1.6) * 60.)) * .5);
+  /* The wake: the waves our two hulls make at 2.5 knots, worked out from their shape by tools/make_wake.py. It travels with the boat, so
+     here it stands still and the water runs through it. Each point holds the water's height, its slope across and along, and its foam. */
+  const wakeMap = wakeData && (() => {
+    const [nx, nz, step, z0] = new Float32Array(wakeData, 0, 4), n = nx * nz, high = new Int16Array(wakeData, 16, n), foam = new Uint8Array(wakeData, 16 + 2 * n, n);
+    const at = (i, j) => high[Math.min(nz - 1, Math.max(0, j)) * nx + Math.min(nx - 1, Math.abs(i))] * 1e-5, px = new Uint16Array(n * 4), half = THREE.DataUtils.toHalfFloat;
+    for (let k = 0; k < n; k++) {
+      const i = k % nx, j = (k - i) / nx;
+      px.set([at(i, j), (at(i + 1, j) - at(i - 1, j)) / (2 * step), (at(i, j + 1) - at(i, j - 1)) / (2 * step), foam[k] / 255].map(half), k * 4);
+    }
+    const map = new THREE.DataTexture(px, nx, nz, THREE.RGBAFormat, THREE.HalfFloatType); map.magFilter = map.minFilter = THREE.LinearFilter; map.needsUpdate = true;
+    return { map, grid: new THREE.Vector4(nx, nz, step, z0) };
+  })();
+  /* the water drawn: this far round the boat, and this much further aft once there's a wake to show */
+  const POND = 1.5, LANE = 2;
+  const waterU = {
+    uT: { value: 0 }, uFlow: { value: 0 }, uOn: { value: 0 }, uMid: { value: new THREE.Vector2(0, center.z) }, uSun: { value: new THREE.Vector3(-0.5, 0.8, -0.35).normalize() },
+    uWake: { value: wakeMap?.map ?? null }, uGrid: { value: wakeMap?.grid ?? new THREE.Vector4(1, 1, 1, 0) }, uRise: { value: 0 }, uLaid: { value: 0 }, uLane: { value: 0 },
+  };
+  /* the way each size of ripple heads. Neighbours in size never cross squarely, or they'd draw a grid */
+  const HEAD = [2.4, 1.57, 2.78, 1.95, 3.16, 2.33, 1.64, 0.81, 2.02, 1.19, 2.4].map(a => `vec2(${Math.cos(a).toFixed(4)}, ${Math.sin(a).toFixed(4)})`);
+  /* the water, with this many sizes of ripple: its shape needs only the biggest ones, its shading needs them all */
+  const WATER = sizes => `uniform float uT, uFlow, uRise, uLaid, uLane; uniform sampler2D uWake; uniform vec4 uGrid; uniform vec2 uMid; varying vec3 vP;
+    const vec2 HEAD[${HEAD.length}] = vec2[](${HEAD});
+    vec3 ripples(vec2 p) {                                 // a light breeze's ripples: their height, then their slope across and along
+      vec3 r = vec3(0.); float k = 12., steep = .09; p.y -= uFlow;
+      p += .03 * sin(vec2(p.y * 5.3 + uT * .3 + 1.3 * sin(p.x * 3.1), p.x * 6.7 - uT * .25 + 1.3 * sin(p.y * 2.7)));   // their crests bend a little
+      for (int i = 0; i < ${sizes}; i++) {                 // biggest first, each sharper at its crest than its trough
+        vec2 d = HEAD[i];
+        float x = dot(p, d) * k + uT * (.6 + .5 * sqrt(k)) + float(i) * 2.3, e = exp(sin(x) - 1.), s = e * cos(x);
+        r += steep * vec3(e / k, d * s); p -= d * s * .38 / k; k *= 1.27; steep *= .93;
       }
-      foam *= uRun;
-      vec3 c = mix(vec3(.05, .27, .43), vec3(.62, .84, .92), clamp(f * 1.05 + (g.x - g.y) * 1.3 + .1, 0., 1.));
-      c = mix(c, vec3(1.), min(foam, 1.) * .9);
-      float a = (max(.46 + .34 * f, foam) + glint) * smoothstep(1., .5, length(p - uMid) / ${POND.toFixed(2)}) * uOn;
-      gl_FragColor = vec4(c + glint, clamp(a, 0., 1.));
+      return r;
+    }
+    vec4 wake(vec2 p) {                                    // behind the boat there's only as much of it as the boat has laid
+      if (uRise == 0.) return vec4(0.);
+      vec4 w = texture2D(uWake, (vec2(abs(p.x), p.y - uGrid.w) / uGrid.z + .5) / uGrid.xy); w.y *= sign(p.x);
+      return w * uRise * smoothstep(0., .7, uLaid - p.y + .2);
+    }
+    float shore(vec2 q) { q -= uMid; return smoothstep(1., .5, length(q / vec2(${POND.toFixed(2)} * (1. + .25 * uLane), ${POND.toFixed(2)} + (q.y > 0. ? ${LANE.toFixed(2)} * uLane : 0.)))); }`;   // it fades out toward its edge
+  const rises = `invariant gl_Position; ${WATER(6)} void main() { vec4 w = modelMatrix * vec4(position, 1.); w.y += ripples(w.xz).x - .011 + wake(w.xz).x; vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(POND * 2.5, POND * 2 + LANE, 150, 200).rotateX(-Math.PI / 2).translate(0, 0, LANE / 2), new THREE.ShaderMaterial({
+    uniforms: waterU, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: rises,
+    fragmentShader: `${WATER(HEAD.length)} uniform float uOn; uniform vec3 uSun;
+    float hash(vec2 p) { p = fract(mod(p, 128.) * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+    float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y); }
+    void main() {
+      vec2 p = vP.xz; float edge = shore(p) * uOn; if (edge < .004) discard;
+      vec4 w = wake(p); vec2 g = ripples(p).yz * (1. - .3 * uRise);
+      vec3 n = normalize(vec3(-g.x - w.y * 1.25, 1., -g.y - w.z * 1.25)), v = normalize(cameraPosition - vP);
+      float f = pow(1. - abs(dot(n, v)), 2.4), foam = 0.;
+      float glint = pow(max(dot(normalize(n - vec3(g.x, 0., g.y) * 4.), normalize(v + uSun)), 0.), 600.) * .5;
+      if (w.w > .01) {                                     // foam: solid where it's thick, a web of bubbles that breaks up as it thins, carried aft by the water
+        vec2 s = vec2(p.x * 34., (p.y - uFlow * 1.25) * 22.); s += 1.5 * vec2(noise(s * .37 + uT * .2), noise(s * .37 + 9.3 - uT * .17));
+        vec3 web = 1. - abs(2. * vec3(noise(s), noise(s * 2.2 + 4.), noise(s * 5.1 + 7.)) - 1.);
+        foam = smoothstep(1. - w.w * 1.12, 1.42 - w.w * 1.12, dot(web * web, vec3(.42, .34, .24))) * min(1., w.w * 3.);
+      }
+      const vec2 d = vec2(.04, 0.);                        // the waves are lit by eye: paler where the water is high, slopes down to the bow or comes to a crest
+      float crest = 4. * w.x - wake(p + d.xy).x - wake(p - d.xy).x - wake(p + d.yx).x - wake(p - d.yx).x;
+      vec3 c = mix(vec3(.02, .18, .33), vec3(.62, .84, .92), smoothstep(-.35, 1., .1 + f + (g.x * .8 - g.y) * 1.8 + w.x * 5. + w.z * 3.2 + crest * 45.));
+      c = mix(mix(c, vec3(.62, .85, .93), w.w * .55), vec3(1.), foam * .96);   // water full of bubbles is paler, even between them
+      gl_FragColor = vec4(c + glint, clamp((max(.46 + .14 * uRise + .34 * f, foam * .96) + glint) * edge, 0., 1.));
       #include <colorspace_fragment>
     }` }));
   water.position.set(0, WATERLINE, center.z); water.visible = false; water.renderOrder = 3;
   scene.add(water);
-  /* where the surface meets each hull: a line round it, cut from the model itself */
-  const lineMat = new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0 });
-  for (const id of ['hull-port', 'hull-stbd']) {
+  /* its depth first, so where waves overlap from low down only the nearest one shows */
+  const front = new THREE.Mesh(water.geometry, new THREE.ShaderMaterial({ uniforms: waterU, transparent: true, colorWrite: false, side: THREE.DoubleSide, vertexShader: rises, fragmentShader: `${WATER(0)} void main() { if (shore(vP.xz) < .4) discard; gl_FragColor = vec4(0.); }` }));
+  front.renderOrder = 2.9; water.add(front);
+  /* Two things cut from the hulls themselves, level all the way round: a line where still water meets each one, and an unseen lid inside
+     it that hides the water from in there, for when the deck plates are off. */
+  const lineMat = new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0 }), lidMat = new THREE.MeshBasicMaterial({ transparent: true, colorWrite: false, side: THREE.DoubleSide });
+  function sliceOf(id, y) {
     const cut = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
     parts[id]?.traverse(m => {
       if (!m.isMesh || m.userData.cap) return;
@@ -594,30 +641,38 @@ async function start() {
       for (let i = 0; i < n; i += 3) {
         [a, b, c].forEach((v, k) => v.fromBufferAttribute(P, I ? I.getX(i + k) : i + k).applyMatrix4(m.matrixWorld));
         const hit = [];
-        for (const [p, q] of [[a, b], [b, c], [c, a]]) if ((p.y - WATERLINE) * (q.y - WATERLINE) < 0) hit.push(p.clone().lerp(q, (WATERLINE - p.y) / (q.y - p.y)));
+        for (const [p, q] of [[a, b], [b, c], [c, a]]) if ((p.y - y) * (q.y - y) < 0) hit.push(p.clone().lerp(q, (y - p.y) / (q.y - p.y)));
         if (hit.length === 2) cut.push(...hit);
       }
     });
-    if (!cut.length) continue;
-    const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(cut.map(v => parts[id].worldToLocal(v))), lineMat);
-    l.raycast = () => {}; parts[id].add(l);
+    return cut;
   }
-  let floating = false, running = false, run = 0, clock = 0;
+  for (const [id, x] of [['hull-port', -0.25], ['hull-stbd', 0.25]]) {
+    const ring = sliceOf(id, WATERLINE), rim = sliceOf(id, -0.03), lid = [], shape = pts => new THREE.BufferGeometry().setFromPoints(pts.map(v => parts[id].worldToLocal(v.clone())));
+    if (!ring.length) continue;
+    for (let i = 0; i < rim.length; i += 2) { const [p, q] = [rim[i], rim[i + 1]], [r, s] = [p, q].map(v => new THREE.Vector3(x, v.y, v.z)); lid.push(p, q, s, p, s, r); }   // from the hull's side in to its centreline
+    const line = new THREE.LineSegments(shape(ring), lineMat), cover = new THREE.Mesh(shape(lid), lidMat); cover.userData.cap = true; cover.renderOrder = 2.5;
+    for (const o of [line, cover]) { o.raycast = () => {}; parts[id].add(o); }
+  }
+  let floating = false, running = false, run = 0, clock = 0, rise = 0, laid = 0;
   const readout = document.querySelector('.bx-readout'), dry = readout.innerHTML;
-  /* top right: the waterline while it floats, else the part that's picked, else the whole boat */
+  /* top right: the speed or the waterline while it floats, else the part that's picked, else the whole boat */
   function read() {
     const mm = selected && parts[selected] && parts[selected].userData.size_mm;
-    readout.innerHTML = floating ? '<span class="label">Design waterline</span><b>118&nbsp;mm of each hull under water</b>'
+    readout.innerHTML = floating && running && wakeMap ? '<span class="label">At cruising speed</span><b>2.5&nbsp;knots, shown at half speed</b>'
+      : floating ? '<span class="label">Design waterline</span><b>118&nbsp;mm of each hull under water</b>'
       : mm ? `<span class="label">${esc(PARTS[selected].title)}</span><b>${[mm.length, mm.beam, mm.height].map(Math.round).join('&nbsp;×&nbsp;')}&nbsp;mm</b>` : dry;
   }
   function setFloat(on) {
     floating = on; $('bx-float').setAttribute('aria-pressed', String(on));
     read();
-    if (on) { setExplode(0); setCut('off'); water.visible = true; ground.visible = false; stopSpin(); goTo('water'); } else needs = true;
+    if (on) { setExplode(0); setCut('off'); water.visible = true; ground.visible = false; stopSpin(); goTo(running && wakeMap ? 'wake' : 'water'); }
+    else { needs = true; if (aim && running && wakeMap) goTo(aim === 'wake' ? 'stern' : aim); }
   }
   function setRun(on) {
     running = on; $('bx-run').setAttribute('aria-pressed', String(on)); needs = true;
-    if (on && !floating && explodeTarget < 0.02) { stopSpin(); goTo('stern'); }
+    read();
+    if (on && (!floating || wakeMap) && explodeTarget < 0.02) { stopSpin(); goTo(floating ? 'wake' : 'stern'); } else if (!on && aim && floating && wakeMap) goTo(aim === 'wake' ? 'water' : aim);   // back to the boat, now there's no wake to show
   }
   $('bx-float').addEventListener('click', () => setFloat(!floating));
   $('bx-run').addEventListener('click', () => setRun(!running));
@@ -635,7 +690,7 @@ async function start() {
   };
 
   /* controls */
-  controls.addEventListener('start', () => { stopSpin(); tween = chase = null; });
+  controls.addEventListener('start', () => { stopSpin(); tween = chase = aim = null; });
   let down = null, hoverQueued = false;
   canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
   canvas.addEventListener('pointerup', e => {
@@ -684,12 +739,15 @@ async function start() {
       run += ((running ? 1 : 0) - run) * (1 - Math.exp(-dt * 2.2));
       if (!running && run < 1e-3) run = 0;
       spinDrives(Math.min(dt * (reduceMotion ? SPIN_CALM : SPIN) * run, 0.13));   // never over an eighth of a turn a frame, however slow the screen
-      waterU.uRun.value = run; waterU.uFlow.value += dt * 0.6 * run; busy = true;
+      waterU.uFlow.value += dt * PACE * run * (reduceMotion ? SPIN_CALM / SPIN : 1); busy = true;
     }
     if (floating || wet > 1e-3) {
-      wet += ((floating ? 1 : 0) - wet) * (1 - Math.exp(-dt * 5)); if (!floating && wet < 0.01) { wet = 0; water.visible = false; ground.visible = true; }
+      wet += ((floating ? 1 : 0) - wet) * (1 - Math.exp(-dt * 5)); if (!floating && wet < 0.01) { wet = rise = waterU.uLane.value = 0; water.visible = false; ground.visible = true; }
       if (!reduceMotion) clock += dt;
-      waterU.uT.value = clock; waterU.uOn.value = wet; lineMat.opacity = wet * 0.85;
+      const going = floating && running && wakeMap ? 1 : 0;
+      rise += (going - rise) * (1 - Math.exp(-dt * (going ? 1.6 : 1.1))); laid = rise < (going ? 0.01 : 0.06) ? 0 : reduceMotion ? 4.6 : Math.min(4.6, laid + dt * PACE * 1.25 * run);
+      waterU.uRise.value = rise; waterU.uLaid.value = laid; waterU.uLane.value += (going - waterU.uLane.value) * (1 - Math.exp(-dt * 2.5));
+      waterU.uT.value = clock; waterU.uOn.value = wet; lineMat.opacity = wet * (0.85 - 0.6 * rise);
       const k = reduceMotion ? 0 : wet;
       root.position.y = Math.sin(clock * 1.5) * 0.003 * k;
       root.rotation.set((Math.sin(clock * 1.1) * 0.006 + run * 0.008) * k, 0, Math.sin(clock * 0.9 + 1) * 0.007 * k);
