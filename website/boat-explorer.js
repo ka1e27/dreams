@@ -107,10 +107,19 @@ const OVERVIEW = [['Length', '963 mm'], ['Beam', '733 mm'], ['Height', '365 mm']
 
 /* geometry, in metres: +x starboard, +y up, -z toward the bow */
 const EXPLODE = { 'hull-port': [-0.17, 0, 0], 'hull-stbd': [0.17, 0, 0], 'deck-port': [-0.17, 0.17, 0], 'deck-stbd': [0.17, 0.17, 0], 'bridge': [0, 0.4, 0], 'truss-front': [0, 0.1, -0.08], 'truss-back': [0, 0.1, 0.08], 'brackets': [0.17, 0.085, 0], 'name': [0.23, 0, 0], 'drive-port': [-0.17, 0, 0.11], 'drive-stbd': [0.17, 0, 0.11] };
-/* inside a drive: how far each piece moves when pulled apart, and the shafts that turn (the starboard drive is the same part, 0.5 m over) */
+/* inside a drive: how far each piece moves when pulled apart, and where its two shafts are (the starboard drive is the same part, 0.5 m over) */
 const DRIVE_APART = { plate: [0, 0, 0.05], mount: [0, 0.07, 0], leg: [0, -0.05, 0], 'pulley-motor': [0, 0, 0.115], 'pulley-prop': [0, 0, 0.115], prop: [0, 0, 0.19] };
 const SHAFT = { motor: [-0.25, 0.035], prop: [-0.25, -0.2305] };
-const TURNS = { 'pulley-motor': ['motor', 2], 'pulley-prop': ['prop', 1], prop: ['prop', 1] };
+/* The belt isn't in the CAD, and the pulleys in it are plain cylinders, so both are drawn here: the pulleys to the CAD's outer sizes,
+   the teeth to those of a 15 mm HTD 3M belt (3 mm from tooth to tooth, 2.4 mm thick). Millimetres; z runs aft, and the belt's
+   layers are measured from its pitch line, where 15 and 30 teeth fit round the pulleys exactly. */
+const PULLEYS = { 'pulley-motor': { teeth: 15, on: 'motor', rim: 10, hub: 9, z: [483.75, 490.75, 507.75] }, 'pulley-prop': { teeth: 30, on: 'prop', rim: 16.5, hub: 0, z: [490.75, 490.75, 506.75] } };
+const BELT = { teeth: 200, z: [491.35, 506.15], back: 0.849, root: -0.381, tip: -1.551 };
+const pitchOf = teeth => teeth * 3 / (2 * Math.PI);
+/* turns of the propeller a second (the motor makes twice as many): about half what it does at cruising speed, because any faster a
+   screen can't keep up and it seems to stop or run backwards */
+const SPIN = 7.5, SPIN_CALM = 1.5;
+const TRAIL = [0.5, 0.36, 0.23, 0.11];                      // the propeller's blur: fainter copies of it between one frame and the next
 const WATERLINE = -0.13;                                   // the design waterline, from the top of the hulls: 118 mm of hull under water
 const VIEWS = { iso: [1, 0.62, -0.62], side: [1, 0.04, 0], bow: [0.3, 0.2, -1], top: [0, 1, 0.012], below: [0.25, -1, 0.05], water: [1, 0.36, -0.72], stern: [0.62, 0.3, 1], cutz: [0.45, 0.42, -1], cutx: [-1, 0.36, 0.3] };
 /* layer views: the cut keeps what lies aft of it (z) or to starboard of it (x) */
@@ -235,14 +244,17 @@ async function start() {
     name: new THREE.MeshStandardMaterial({ color: SWATCH.name, roughness: 0.32, metalness: 0.15 }),
     drive: new THREE.MeshStandardMaterial({ color: SWATCH.drive, roughness: 0.6 }),
     white: new THREE.MeshStandardMaterial({ color: SWATCH.white, roughness: 0.42 }),
-    belt: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.85, side: THREE.DoubleSide }),
+    pulley: new THREE.MeshStandardMaterial({ color: SWATCH.white, roughness: 0.42 }),
+    belt: new THREE.MeshStandardMaterial({ color: '#1A2127', roughness: 0.78, transparent: true }),   // the gaps between its teeth are see-through
   };
+  TRAIL.forEach((opacity, k) => { MATS[`trail${k}`] = new THREE.MeshStandardMaterial({ color: SWATCH.drive, roughness: 0.6, transparent: true, opacity, depthWrite: false }); });
+  MATS.veil = new THREE.MeshBasicMaterial({ transparent: true, colorWrite: false });   // drawn just before each copy, so a copy never shows through itself
   for (const m of Object.values(MATS)) Object.assign(m, { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, clipShadows: true });
   const edgeMat = new THREE.LineBasicMaterial({ color: '#1C6E9E', transparent: true, opacity: 0.95 });
   /* where a layer view cuts a wall, the wall's inside shows, drawn flat in ink so the section reads like a drawing */
   const capMat = new THREE.MeshBasicMaterial({ color: '#0D2E44', side: THREE.BackSide, clippingPlanes: [cutPlane] });
 
-  const meshes = [], caps = [], edgeCache = {}, pieces = [], turning = [];
+  const meshes = [], caps = [], edgeCache = {}, pieces = [], props = [];
   const box = new THREE.Box3();
   let ptsAll = [], ptsApart = [], owner = [], chase = null, needs = true, explodeTarget = 0, explode = 0, tween = null, cutAxis = null, sweeping = false, edgesShown = null;
 
@@ -383,48 +395,126 @@ async function start() {
   }
   const stopSpin = () => { controls.autoRotate = false; $('bx-spin').setAttribute('aria-pressed', 'false'); };
 
-  /* one drive: the pieces that turn sit on pivots at their own shafts */
+  /* one drive: the CAD's pieces, with the propeller on a pivot at its shaft, and the pulleys and belt drawn in */
   function addDrive(id, dx, src) {
     const g = new THREE.Group();
     g.userData = { id, base: new THREE.Vector3(dx, 0, 0) }; g.position.x = dx;
+    const put = (node, pid) => { pieces.push({ node, home: node.position.clone(), off: DRIVE_APART[pid] }); g.add(node); };
     src.updateMatrixWorld(true);
-    const list = []; src.traverse(o => { if (o.userData && DRIVE_APART[o.userData.id]) list.push(o); });
+    const list = []; src.traverse(o => { if (o.userData && DRIVE_APART[o.userData.id] && !PULLEYS[o.userData.id]) list.push(o); });
     for (const o of list) {
-      const p = o.clone(true), pid = o.userData.id, turn = TURNS[pid];
+      const p = o.clone(true), pid = o.userData.id;
       p.userData = {};
-      p.traverse(m => { if (m.isMesh) { m.material = MATS[o.userData.kind === 'white' ? 'white' : 'drive']; m.castShadow = true; meshes.push(m); } });
-      let node = p;
-      if (turn) {
-        const [x, y] = SHAFT[turn[0]];
-        node = new THREE.Group(); node.position.set(x, y, 0); p.position.set(-x, -y, 0); node.add(p);
-        turning.push({ node, rate: turn[1] });
-      }
-      pieces.push({ node, home: node.position.clone(), off: DRIVE_APART[pid] });
-      g.add(node);
+      if (pid !== 'prop') { put(p, pid); p.traverse(m => { if (m.isMesh) dress(m, MATS[o.userData.kind === 'white' ? 'white' : 'drive']); }); continue; }
+      const [x, y] = SHAFT.prop, node = new THREE.Group(), trail = new THREE.Group();
+      node.position.set(x, y, 0); p.position.set(-x, -y, 0); trail.visible = false;
+      TRAIL.forEach((_, k) => {
+        const copy = new THREE.Group(); trail.add(copy);
+        for (const [mat, order] of [[MATS.veil, 0], [MATS[`trail${k}`], 0.1]]) { const c = p.clone(true); c.traverse(m => { m.userData = { cap: true }; if (m.isMesh) { m.material = mat; m.renderOrder = 1 + k * 0.2 + order; m.raycast = () => {}; } }); copy.add(c); }
+      });
+      p.traverse(m => { if (m.isMesh) dress(m, MATS.drive); });
+      node.add(p, trail); put(node, pid); props.push({ node, trail });
     }
-    const belt = new THREE.Mesh(beltShape(), MATS.belt);
-    pieces.push({ node: belt, home: new THREE.Vector3(), off: DRIVE_APART['pulley-prop'] });
-    g.add(belt); parts[id] = g; root.add(g);
+    for (const pid of Object.keys(PULLEYS)) put(dress(new THREE.Mesh(shapes[pid]), MATS.pulley), pid);
+    const belt = dress(new THREE.Mesh(shapes.belt), MATS.belt); belt.renderOrder = 0.5; put(belt, 'pulley-prop');   // after the ground's shadow, which shows between its teeth
+    parts[id] = g; root.add(g);
   }
-  /* the belt isn't in the CAD, so it's drawn in: a 15 mm ribbon round both pulleys at the size their teeth mesh.
-     It runs clockwise seen from behind, down the starboard side first. */
-  function beltShape() {
-    const [ax, ay] = SHAFT.motor, [, by] = SHAFT.prop, r = 0.00716, R = 0.01432, C = ay - by, tilt = Math.asin((R - r) / C), pts = [];
-    const arc = (cy, rad, from, to) => { for (let i = 0; i <= 28; i++) { const a = from + (to - from) * i / 28; pts.push([ax + Math.cos(a) * rad, cy + Math.sin(a) * rad]); } };
-    arc(by, R, tilt, -Math.PI - tilt);                    // round the propeller's pulley, from its starboard side
-    arc(ay, r, Math.PI - tilt, tilt);                     // over the motor's
-    pts.push(pts[0]);
-    const pos = [], uv = [], idx = []; let run = 0;
-    pts.forEach(([x, y], i) => { if (i) run += Math.hypot(x - pts[i - 1][0], y - pts[i - 1][1]); for (const z of [0.4913, 0.5063]) { pos.push(x, y, z); uv.push(run / 0.003, z > 0.5 ? 1 : 0); } if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k, k - 1, k + 1); } });
+  function dress(m, material) { m.material = material; m.castShadow = true; meshes.push(m); return m; }
+
+  /* Strips of quads, in millimetres. Each row of a strip has its two points, the way it faces, and what the shader has to know at
+     each point (`aRun`: how far along in teeth, how far across, what kind of surface, teeth in one turn). */
+  function surface(strips) {
+    const pos = [], nor = [], run = [], idx = [], v = (a, b) => new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    for (const rows of strips) rows.forEach(([p, q, n, a, b], i) => {
+      const k = pos.length / 3; pos.push(...p, ...q); nor.push(...n, ...n); run.push(...a, ...b);
+      if (!i) return;
+      const [p0, q0] = rows[i - 1], out = v(p0, q0).add(v(p, q)).cross(v(p0, p).add(v(q0, q))).dot(new THREE.Vector3(...n)) > 0;
+      idx.push(...(out ? [k - 2, k - 1, k, k, k - 1, k + 1] : [k - 2, k, k - 1, k, k + 1, k - 1]));
+    });
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos.map(x => x / 1000), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute('aRun', new THREE.Float32BufferAttribute(run, 4)); g.setIndex(idx);
     return g;
   }
+  const mm = ([x, y]) => [x * 1000, y * 1000];
+  /* The belt goes round clockwise seen from behind, down the starboard side first. Along it counts teeth from the top of the motor's pulley.
+     Where it's on a pulley its teeth are down in the grooves, so only the band above them is drawn there. */
+  function beltShape() {
+    const [cx, top] = mm(SHAFT.motor), [, low] = mm(SHAFT.prop), r = pitchOf(15), R = pitchOf(30), lean = Math.asin((R - r) / (top - low)), [z0, z1] = BELT.z;
+    const arc = (cy, rad, from, to, n) => Array.from({ length: n + 1 }, (_, i) => [cy, rad, from + (to - from) * i / n]);
+    const first = arc(top, r, Math.PI / 2, lean, 20), round = arc(low, R, lean, -Math.PI - lean, 56), last = arc(top, r, Math.PI - lean, Math.PI / 2, 20);
+    const runs = [first, [first[20], round[0]], round, [round[56], last[0]], last], pt = ([cy, rad, a], h, z, d = 0) => [cx + (rad + h) * Math.cos(a) + d * Math.sin(a), cy + (rad + h) * Math.sin(a) - d * Math.cos(a), z];
+    const clear = rad => Math.sqrt((rad + BELT.root) ** 2 - (rad + BELT.tip) ** 2) - 0.1;   // how far a straight run goes before its teeth are out of the pulley
+    let sum = 0; const along = runs.map(run => run.map((s, i) => { if (i) { const p = pt(s, 0, 0), q = pt(run[i - 1], 0, 0); sum += Math.hypot(p[0] - q[0], p[1] - q[1]); } return sum; }));
+    return surface(runs.flatMap((run, k) => {
+      const [h, y] = k % 2 ? [BELT.tip, 0] : [BELT.root + 0.01, 0.49];
+      const strip = (kind, a, b, face) => run.map((s, i) => {
+        const d = k % 2 && kind === 2 ? (i ? -1 : 1) * clear(s[1]) : 0, u = (along[k][i] + d) / sum * BELT.teeth;
+        return [pt(s, a[0], a[1], d), pt(s, b[0], b[1], d), face(Math.cos(s[2]), Math.sin(s[2])), [u, a[2], kind, 1], [u, b[2], kind, 1]];
+      });
+      return [strip(1, [BELT.back, z1, 0], [BELT.back, z0, 1], (c, s) => [c, s, 0]), strip(2, [h, z0, 0], [h, z1, 1], (c, s) => [-c, -s, 0]),
+        strip(3, [h, z0, y], [BELT.back, z0, 1], () => [0, 0, -1]), strip(3, [h, z1, y], [BELT.back, z1, 1], () => [0, 0, 1])];
+    }));
+  }
+  /* a pulley, turned from its outline: hub, a thin flange each side, and the toothed tread between them */
+  function pulleyShape({ teeth, on, rim, hub, z: [z0, z1, z2] }) {
+    const [cx, cy] = mm(SHAFT[on]), tread = pitchOf(teeth) + BELT.root, wrap = on === 'motor' ? Math.PI / 2 : -Math.PI / 2, N = 72;
+    const line = [[0, z0], ...(hub ? [[hub, z0], [hub, z1]] : []), [rim, z1], [rim, z1 + 0.5], [tread, z1 + 0.5], [tread, BELT.z[1] + 0.1, 4], [rim - 0.3, BELT.z[1] + 0.1], [rim, BELT.z[1] + 0.3], [rim, z2 - 0.3], [rim - 0.3, z2], [0, z2, 5]];
+    return surface(line.slice(1).map(([r1, b, kind = 0], i) => {
+      const [r0, a] = line[i], len = Math.hypot(r1 - r0, b - a);
+      return Array.from({ length: N + 1 }, (_, j) => {
+        const t = j / N * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), u = (wrap - t) / (Math.PI * 2) * teeth;
+        const know = r => kind === 5 ? [r * c, r * s, 5, teeth] : [u, 0, kind, teeth];
+        return [[cx + r0 * c, cy + r0 * s, a], [cx + r1 * c, cy + r1 * s, b], [(b - a) / len * c, (b - a) / len * s, (r0 - r1) / len], know(r0), know(r1)];
+      });
+    }));
+  }
+  const shapes = { belt: beltShape(), 'pulley-motor': pulleyShape(PULLEYS['pulley-motor']), 'pulley-prop': pulleyShape(PULLEYS['pulley-prop']) };
+
+  /* What moves on the belt and pulleys is painted by this shader: their shapes are the same all the way round, so only the teeth, the
+     printing and the marks on the pulleys' faces have to go round. Everything is averaged over the distance it moves in one frame
+     (`uBlur`, in teeth), so fast teeth blur as they would to the eye instead of flickering or seeming to run backwards. */
+  const moving = { uTravel: { value: 0 }, uBlur: { value: 0 }, uPrint: { value: null }, uPrintW: { value: 0.2 } };
   {
-    const c = document.createElement('canvas'); c.width = 16; c.height = 2;
-    const x = c.getContext('2d'); x.fillStyle = '#1B252C'; x.fillRect(0, 0, 16, 2); x.fillStyle = '#56656F'; x.fillRect(0, 0, 6, 2);
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-    MATS.belt.map = t;
+    const c = document.createElement('canvas'), x = c.getContext('2d'), words = 'HTD 3M-15'; c.width = 1024; c.height = 204;   // 25 teeth of belt
+    x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 204); x.fillStyle = '#fff'; x.font = '600 74px Arial, Helvetica, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(words, 512, 104);
+    const t = moving.uPrint.value = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8;
+    moving.uPrintW.value = x.measureText(words).width / 2048;
+  }
+  for (const m of [MATS.belt, MATS.pulley]) {
+    m.onBeforeCompile = s => {
+      Object.assign(s.uniforms, moving);
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aRun; varying vec4 vRun; varying vec3 vAlong;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRun = aRun; vAlong = normalMatrix * cross(normal, vec3(0., 0., 1.));');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec4 vRun; varying vec3 vAlong; uniform float uTravel, uBlur, uPrintW; uniform sampler2D uPrint; float slope = 0.;
+        float upTo(float x, float w) { return floor(x) * 2. * w + clamp(fract(x) - .5 + w, 0., 2. * w); }
+        float marks(float x, float w, float b) { return (upTo(x + b * .5, w) - upTo(x - b * .5, w)) / b; }   // one mark a unit, 2w wide, seen through a window b wide
+        float tooth(float x) { x = (fract(x) - .5) / .31; return sqrt(max(0., 1. - x * x)); }                 // a round tooth's height, 0 to 1
+        float half_(float r, float at, float size) { return acos(clamp((r * r + at * at - size * size) / (2. * r * at), -1., 1.)) / 6.2832; }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+        {
+          float kind = vRun.z, u = vRun.x - uTravel, near = fwidth(vRun.x), b = max(max(near * 1.3, uBlur), .004), across = fwidth(vRun.y);
+          float ink = texture2D(uPrint, vec2(u / 25., vRun.y)).r;
+          if (kind > .5 && kind < 1.5) {                                       // the belt's back, with its printing
+            float smear = marks(u / 25., uPrintW, max(b, .5) / 25.) * smoothstep(.3, .42, vRun.y) * smoothstep(.7, .58, vRun.y) * .36;
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .68, .72), mix(ink, smear, clamp(uBlur * 1.4, 0., 1.)) * .85);
+          } else if (kind > 2.5 && kind < 3.5) {                               // its edges: solid along the back, then teeth and the gaps between them
+            float down = 1. - vRun.y / .4875, w = .31 * sqrt(max(0., 1. - down * down));
+            diffuseColor.a *= mix(marks(u, max(w, .001), b), 1., smoothstep(.4875 - across, .4875 + across, vRun.y));
+            if (diffuseColor.a < .01) discard;
+          } else if (kind > 1.5 && kind < 4.5) {                               // teeth: the belt's inside, and round each pulley
+            slope = (tooth(u + b * .5) - tooth(u - b * .5)) / b * .39;
+            float t = marks(u, .31, b); diffuseColor.rgb *= kind < 2.5 ? .55 + .75 * t : 1. - .5 * t;
+          } else if (kind > 4.5) {                                             // a pulley's face: the end of its shaft, with one flat side, and a timing dot
+            float r = length(vRun.xy), px = fwidth(r), q = -atan(vRun.y, vRun.x) / 6.2832 - uTravel / vRun.w, bq = max(max(px / (6.2832 * max(r, .2)) * 1.3, uBlur * .5 / vRun.w), .002);
+            vec3 steel = mix(vec3(.36, .40, .44), vec3(.03), r > 2. ? marks(q, acos(min(2. / r, 1.)) / 6.2832, bq) : 0.);
+            diffuseColor.rgb = mix(steel, diffuseColor.rgb, smoothstep(2.5 - px, 2.5 + px, r));
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.53, 0., 0.), marks(q, half_(max(r, .1), vRun.w > 20. ? 13.6 : 7.6, 1.), bq));
+          }
+        }`)
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(normal + vAlong * slope);');
+    };
   }
 
   /* load the model */
@@ -459,7 +549,7 @@ async function start() {
   explode = 0; applyExplode(); outline(ptsAll, owner);
 
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(radius * 3, radius * 3), new THREE.ShadowMaterial({ opacity: 0.16 }));
-  ground.rotation.x = -Math.PI / 2; ground.position.y = box.min.y - 0.002; ground.receiveShadow = true;
+  ground.rotation.x = -Math.PI / 2; ground.position.y = Math.min(box.min.y, SHAFT.prop[1] - 0.058) - 0.002; ground.receiveShadow = true;
   scene.add(ground);
   sun.position.copy(center).add(new THREE.Vector3(0.9, 2.6, -0.7).multiplyScalar(radius));
   sun.target.position.copy(center);
@@ -574,19 +664,27 @@ async function start() {
   $('bx-cut').addEventListener('input', e => { if (!cutAxis) return; sweep(false); const [lo, hi] = cutRange(cutAxis); setCutAt(lo + (hi - lo) * Number(e.target.value) / 1000); });
   $('bx-sweep').addEventListener('click', () => { stopSpin(); sweep(!sweeping); });
 
+  /* Turn the drives by this much of a turn of the propeller. The belt and both pulleys go by the same count of teeth, 30 to a turn, so
+     they always mesh. Right-handed: clockwise from behind drives the boat forward. */
+  function spinDrives(turn) {
+    const u = moving.uTravel; u.value = (u.value + turn * 30) % 600; moving.uBlur.value = turn * 30;
+    const fade = THREE.MathUtils.smoothstep(turn, 0.02, 0.07);
+    TRAIL.forEach((o, k) => { MATS[`trail${k}`].opacity = o * fade; });
+    for (const p of props) { p.node.rotation.z = -u.value / 30 * Math.PI * 2; p.trail.visible = fade > 0.02; p.trail.children.forEach((c, k) => { c.rotation.z = turn * Math.PI * 2 * (k + 1) / (TRAIL.length + 1); }); }
+  }
+
   /* loop: draw only when something changed */
   let last = performance.now(), seen = true, wet = 0;
   function frame(now) {
     if (!seen) return;
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    let moving = false;
-    if (running || run > 1e-3) {                          // props and pulleys on their shafts, the motor's at twice the speed
+    let busy = false;
+    if (running || run > 1e-3) {
       run += ((running ? 1 : 0) - run) * (1 - Math.exp(-dt * 2.2));
-      const turn = dt * Math.PI * 2 * 1.5 * run;          // right-handed: clockwise from behind drives it forward
-      for (const t of turning) t.node.rotation.z -= turn * t.rate;
-      MATS.belt.map.offset.x -= turn / (Math.PI * 2) * 30;
-      waterU.uRun.value = run; waterU.uFlow.value += dt * 0.42 * run; moving = true;
+      if (!running && run < 1e-3) run = 0;
+      spinDrives(Math.min(dt * (reduceMotion ? SPIN_CALM : SPIN) * run, 0.13));   // never over an eighth of a turn a frame, however slow the screen
+      waterU.uRun.value = run; waterU.uFlow.value += dt * 0.6 * run; busy = true;
     }
     if (floating || wet > 1e-3) {
       wet += ((floating ? 1 : 0) - wet) * (1 - Math.exp(-dt * 5)); if (!floating && wet < 0.01) { wet = 0; water.visible = false; ground.visible = true; }
@@ -595,21 +693,28 @@ async function start() {
       const k = reduceMotion ? 0 : wet;
       root.position.y = Math.sin(clock * 1.5) * 0.003 * k;
       root.rotation.set((Math.sin(clock * 1.1) * 0.006 + run * 0.008) * k, 0, Math.sin(clock * 0.9 + 1) * 0.007 * k);
-      moving = moving || !reduceMotion || Math.abs((floating ? 1 : 0) - wet) > 1e-3;
+      busy = busy || !reduceMotion || Math.abs((floating ? 1 : 0) - wet) > 1e-3;
     }
-    if (Math.abs(explodeTarget - explode) > 1e-4) { explode += (explodeTarget - explode) * (1 - Math.exp(-dt * 9)); applyExplode(); moving = true; }
+    if (Math.abs(explodeTarget - explode) > 1e-4) { explode += (explodeTarget - explode) * (1 - Math.exp(-dt * 9)); applyExplode(); busy = true; }
     else if (explode !== explodeTarget) { explode = explodeTarget; applyExplode(); }
-    if (sweeping && cutAxis) { const [lo, hi] = cutRange(cutAxis); let at = -cutPlane.constant + dt * 0.12; if (at > hi) at = lo; setCutAt(at); moving = true; }
-    moving = stepTween(now) || moving;
+    if (sweeping && cutAxis) { const [lo, hi] = cutRange(cutAxis); let at = -cutPlane.constant + dt * 0.12; if (at > hi) at = lo; setCutAt(at); busy = true; }
+    busy = stepTween(now) || busy;
     if (chase) {
-      const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 6); controls.target.lerp(chase.target, k); camera.position.lerp(chase.pos, k); moving = true;
+      const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 6); controls.target.lerp(chase.target, k); camera.position.lerp(chase.pos, k); busy = true;
       if (now > chase.until || camera.position.distanceTo(chase.pos) < 2e-4) chase = null;
     }
-    if (controls.update()) moving = true;
-    if (needs || moving) { renderer.render(scene, camera); needs = false; }
+    if (controls.update()) busy = true;
+    if (needs || busy) { renderer.render(scene, camera); needs = false; }
   }
   new IntersectionObserver(es => { const was = seen; seen = es[es.length - 1].isIntersecting; if (seen && !was) { last = performance.now(); needs = true; requestAnimationFrame(frame); } }).observe(stage);
   goTo('iso', true);
+  /* get the hidden things ready as well (the water, the propellers' blur) and draw them once unseen, so their first showing doesn't stall */
+  renderer.compileAsync(scene, camera).then(() => {
+    if (run || floating) return;
+    water.visible = true; props.forEach(p => { p.trail.visible = true; });
+    renderer.render(scene, camera);
+    water.visible = false; spinDrives(0); needs = true;
+  }, () => {});
   if (selected) scene3d.highlight(selected);
   requestAnimationFrame(frame);
   $('bx-status').hidden = true;

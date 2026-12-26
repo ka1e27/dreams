@@ -23,7 +23,8 @@ The Updates page shows each week's paragraph and photos; clicking the week opens
 
 ## Editing
 - **Build log:** `build-log.html` is generated. Add or edit entries in `tools/gen_build_log.py`, then run `python tools/gen_build_log.py`.
-- **Board callouts:** edit `media/v3-carrier-callouts.json` (or the wording overrides in `tools/gen_callouts.py`), then run `python tools/gen_callouts.py`.
+- **Board callouts:** edit `media/v3-carrier-callouts.json` (or the wording overrides in `tools/gen_callouts.py`), then run `python tools/gen_callouts.py`. If the board or a callout's parts changed, run `tools/callout_boxes.py` with KiCad's Python too.
+- **Map a pond (home page):** add a ready-made pond to `tools/build_ponds.py` and run it, then give it a button in `index.html` and an entry in `PLACES` in `survey.js`.
 - **Images:** `tools/build_images.py` regenerates `img/` from the high-res originals on the build machine.
 - **Logo:** `tools/make_logo.py` builds `img/logo*.svg` and `img/favicon.svg` from Nolan's drawing (redrawn as strokes). The 32 px and 180 px PNG icons are renders of `img/favicon.svg`.
 - **After editing `styles.css` or `site.js`:** run `python tools/stamp.py`. It versions their URLs in every page so browsers fetch the new files right after a deploy.
