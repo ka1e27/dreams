@@ -1,13 +1,15 @@
 /* Boat page: fly over the V3 carrier board (section #model). media/v3-carrier.glb is exported from our KiCad layout;
-   the stops are the same callouts as the flat picture above it: their places come from media/v3-carrier-callouts.json,
-   whose x and y are fractions of the board's outline seen from the top, and their words from the picture itself.
+   the stops are the same callouts as the flat picture above it. Their places come from media/v3-carrier-callouts.json:
+   x and y are fractions of the board's outline seen from the top, and "boxes" are the parts themselves in mm, read off the
+   layout by tools/callout_boxes.py. Their words come from the picture itself.
    three.js (pinned by the import map in boat.html) loads only when the section comes near the screen. */
 const $ = (id) => document.getElementById(id);
 const stage = $('bt-stage');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const STAY = 5200;                                         // how long the tour waits at each stop, ms
-const WIDE = { picos: 1.75, pi5: 1.45, 'power-in': 1.25 }; // bigger parts, seen from further back
+const NEAREST = 0.1, FILL = 0.6;                           // the camera comes no closer than this (m), and further back for parts that would fill more of the view than this
+const STEEP = { 'power-monitors': 2.1 };                   // flat parts behind tall ones, seen from higher up
 
 if (stage) {
   const go = () => start().catch(() => { stage.classList.add('off'); $('bt-now').textContent = 'This browser can’t show the 3D board. The numbered picture above shows the same parts.'; });
@@ -20,7 +22,7 @@ if (stage) {
 async function start() {
   const [THREE, { OrbitControls }, { GLTFLoader }, { DRACOLoader }, { RoomEnvironment }, stops] = await Promise.all([
     import('three'), import('three/addons/controls/OrbitControls.js'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/loaders/DRACOLoader.js'),
-    import('three/addons/environments/RoomEnvironment.js'), fetch('media/v3-carrier-callouts.json?v=e2494c6d').then(r => r.json())]);
+    import('three/addons/environments/RoomEnvironment.js'), fetch('media/v3-carrier-callouts.json?v=ac3d75db').then(r => r.json())]);
   const canvas = $('bt-view'), list = $('bt-list'), pinBox = $('bt-pins');
   for (const s of stops) {
     const tip = $('tip-' + s.id);                          // the numbered picture's own words, so the two always say the same
@@ -72,29 +74,51 @@ async function start() {
     s.at = new THREE.Vector3(x, hit ? hit.point.y : mid.y, z); s.up = up;
   }
 
-  /* a ring round the part the camera is on */
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.0068, 0.0074, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#FF4A60', side: THREE.DoubleSide, transparent: true, opacity: 0, depthTest: false }));
-  ring.renderOrder = 5; scene.add(ring);
+  /* the corners of every part a stop is about, in the groups that get one outline each. The layout gives a part's place and
+     size; how tall it stands is measured off the model: the furthest point from the board inside its box */
+  const boxes = [];
+  for (const s of stops) s.groups = s.boxes.map(g => g.map(([x0, y0, x1, y1]) => {
+    const b = { x0: slab.min.x + x0 / 1000, x1: slab.min.x + x1 / 1000, z0: slab.min.z + y0 / 1000, z1: slab.min.z + y1 / 1000, up: s.up, tall: 0 };
+    boxes.push(b); return b;
+  }));
+  const m4 = new THREE.Matrix4(), p0 = new THREE.Vector3(), face = (up) => (up > 0 ? slab.max.y : slab.min.y);
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const pos = o.geometry.attributes.position;
+    for (let k = 0; k < (o.isInstancedMesh ? o.count : 1); k++) {
+      m4.copy(o.matrixWorld); if (o.isInstancedMesh) { const one = new THREE.Matrix4(); o.getMatrixAt(k, one); m4.multiply(one); }
+      for (let i = 0; i < pos.count; i++) {
+        p0.fromBufferAttribute(pos, i).applyMatrix4(m4);
+        for (const b of boxes) if (p0.x > b.x0 && p0.x < b.x1 && p0.z > b.z0 && p0.z < b.z1) b.tall = Math.max(b.tall, (p0.y - face(b.up)) * b.up);
+      }
+    }
+  });
+  for (const s of stops) {
+    s.groups = s.groups.map(g => g.flatMap(b => [b.x0, b.x1].flatMap(x => [b.z0, b.z1].flatMap(z => [0, b.tall].map(h => new THREE.Vector3(x, face(b.up) + h * b.up, z))))));
+    s.middle = new THREE.Box3().setFromPoints(s.groups.flat()).getCenter(new THREE.Vector3());
+  }
 
   /* ---------- camera ---------- */
   const corners = [];
   for (const x of [slab.min.x, slab.max.x]) for (const z of [slab.min.z, slab.max.z]) for (const y of [mid.y - 0.008, mid.y + 0.014]) corners.push(new THREE.Vector3(x, y, z));
   const cam = new THREE.PerspectiveCamera(), q = new THREE.Vector3();
+  const fit = (pts, target, dir, share) => {               // how far back to stand for these points to fill this share of the view
+    cam.fov = camera.fov; cam.aspect = camera.aspect; cam.near = 0.01; cam.far = 5; cam.updateProjectionMatrix();
+    let lo = 0.05, hi = 2;
+    for (let k = 0; k < 24; k++) {
+      const d = (lo + hi) / 2; cam.position.copy(target).addScaledVector(dir, d); cam.lookAt(target); cam.updateMatrixWorld();
+      const m = Math.max(...pts.map(c => { q.copy(c).project(cam); return Math.max(Math.abs(q.x), Math.abs(q.y)); }));
+      if (m <= share) hi = d; else lo = d;
+    }
+    return hi;
+  };
   const whole = (up) => {                                  // the whole board, fitted to the stage
     const dir = new THREE.Vector3(up > 0 ? -0.42 : 0.3, 0.86 * up, 0.72).normalize();
-    cam.fov = camera.fov; cam.aspect = camera.aspect; cam.near = 0.01; cam.far = 5; cam.updateProjectionMatrix();
-    let lo = 0.1, hi = 2;
-    for (let k = 0; k < 24; k++) {
-      const d = (lo + hi) / 2; cam.position.copy(mid).addScaledVector(dir, d); cam.lookAt(mid); cam.updateMatrixWorld();
-      const m = Math.max(...corners.map(c => { q.copy(c).project(cam); return Math.max(Math.abs(q.x), Math.abs(q.y)); }));
-      if (m <= 0.86) hi = d; else lo = d;
-    }
-    return { pos: mid.clone().addScaledVector(dir, hi), target: mid.clone() };
+    return { pos: mid.clone().addScaledVector(dir, fit(corners, mid, dir, 0.86)), target: mid.clone() };
   };
-  const close = (s) => {                                   // one part, from the front and a little to one side
-    const side = (s.x - 0.5) * -0.5, dir = new THREE.Vector3(side, 0.86 * s.up, 0.7).normalize();
-    const wide = WIDE[s.id] || 1, target = s.at.clone().lerp(mid, wide > 1.6 ? 0.22 : 0.06);
-    return { pos: target.clone().addScaledVector(dir, 0.1 * wide * Math.max(1, 1.25 / camera.aspect)), target };
+  const close = (s) => {                                   // one stop's parts, from the front and a little to one side
+    const dir = new THREE.Vector3((s.x - 0.5) * -0.5, (STEEP[s.id] || 0.86) * s.up, 0.7).normalize(), target = s.middle.clone().lerp(mid, 0.06), all = s.groups.flat();
+    return { pos: target.clone().addScaledVector(dir, Math.max(NEAREST * Math.max(1, 1.25 / camera.aspect), fit(all, target, dir, FILL))), target };
   };
   let tween = null, needs = true;
   const fly = (to, now) => {
@@ -117,6 +141,7 @@ async function start() {
   list.innerHTML = stops.map((s, i) => `<li><button type="button" data-i="${i}"><b>${i + 1}</b><span>${esc(s.label)}</span></button><div><p>${esc(s.detail)}</p></div></li>`).join('');
   pinBox.innerHTML = stops.map((s, i) => `<button type="button" data-i="${i}" aria-label="${i + 1}: ${esc(s.label)}">${i + 1}</button>`).join('');
   const rows = [...list.children], pins = [...pinBox.children], now = $('bt-now');
+  const marks = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); marks.setAttribute('class', 'bt-marks'); marks.setAttribute('aria-hidden', 'true'); pinBox.before(marks);
   /* room for the longest description, so nothing below moves when one opens */
   const reserve = () => { list.style.minHeight = ''; if (!list.offsetParent) return; const open = rows.find(r => r.classList.contains('on')); open?.classList.remove('on');
     list.style.minHeight = `${Math.ceil(rows.reduce((h, r) => h + r.firstElementChild.offsetHeight + 1, 1) + Math.max(...rows.map(r => r.querySelector('p').scrollHeight)))}px`; open?.classList.add('on'); };
@@ -125,12 +150,13 @@ async function start() {
     rows.forEach((r, k) => { r.classList.toggle('on', k === i); r.firstElementChild.setAttribute('aria-current', String(k === i)); });
     pins.forEach((p, k) => p.classList.toggle('on', k === i));
     stage.classList.toggle('near', i >= 0);
-    if (i < 0) { now.innerHTML = '<strong>The whole board</strong>Tap a number to fly there, or play the tour.'; fly(whole(under ? -1 : 1), instant); ring.material.opacity = 0; }
+    if (i < 0) { now.innerHTML = '<strong>The whole board</strong>Tap a number to fly there, or play the tour.'; fly(whole(under ? -1 : 1), instant); }
     else {
       const s = stops[i]; under = s.up < 0;
       now.innerHTML = `<strong>${i + 1}. ${esc(s.label)}</strong>${esc(s.detail)}`;
-      ring.position.copy(s.at).y += 0.0006 * s.up; fly(close(s), instant);
+      fly(close(s), instant);
     }
+    marks.innerHTML = i < 0 ? '' : stops[i].groups.map(() => '<path class="under" pathLength="1"/><path pathLength="1"/>').join('');
     $('bt-flip').textContent = under ? 'Top side' : 'Underside';
     needs = true;
   };
@@ -151,23 +177,40 @@ async function start() {
   /* ---------- loop: draws only while something moves and the board is on screen ---------- */
   const size = () => { reserve(); const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); fly(at < 0 ? whole(under ? -1 : 1) : close(stops[at]), true); needs = true; };
   const v = new THREE.Vector3();
+  /* a line drawn round some points on the screen, r px clear of them, with rounded corners. It starts at the top left, where the number sits */
+  const lasso = (pts, r) => {
+    pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const half = (list) => { const h = []; for (const p of list) { while (h.length > 1 && (h[h.length - 1][0] - h[h.length - 2][0]) * (p[1] - h[h.length - 2][1]) - (h[h.length - 1][1] - h[h.length - 2][1]) * (p[0] - h[h.length - 2][0]) <= 0) h.pop(); h.push(p); } h.pop(); return h; };
+    let h = [...half(pts), ...half(pts.slice().reverse())];                // their hull, clockwise on the screen
+    const first = h.reduce((m, p, i) => (p[0] + p[1] < h[m][0] + h[m][1] ? i : m), 0);
+    h = [...h.slice(first), ...h.slice(0, first)];
+    const tag = [h[0][0] - r * Math.SQRT1_2, h[0][1] - r * Math.SQRT1_2], n = (k) => k.toFixed(1), arc = (p) => `A${r} ${r} 0 0 1 ${n(p[0])} ${n(p[1])}`;
+    let d = `M${n(tag[0])} ${n(tag[1])}`;
+    h.forEach((a, i) => { const b = h[(i + 1) % h.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ox = (b[1] - a[1]) / len * r, oy = -(b[0] - a[0]) / len * r; d += `${arc([a[0] + ox, a[1] + oy])}L${n(b[0] + ox)} ${n(b[1] + oy)}`; });
+    return { d: `${d}${arc(tag)}Z`, tag };
+  };
   const place = () => {
     const w = stage.clientWidth, h = stage.clientHeight, side = camera.position.y > mid.y ? 1 : -1;
+    const spot = (p) => { v.copy(p).project(camera); return [(v.x + 1) / 2 * w, (1 - v.y) / 2 * h]; };
+    let tag = null;
+    if (at >= 0) stops[at].groups.forEach((g, i) => {
+      const line = lasso(g.map(spot), Math.min(13, w / 45)); tag = tag || line.tag;
+      marks.children[i * 2].setAttribute('d', line.d); marks.children[i * 2 + 1].setAttribute('d', line.d);
+    });
+    marks.classList.toggle('away', at >= 0 && stops[at].up !== side);
     stops.forEach((s, i) => {
-      v.copy(s.at).project(camera);
-      const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h, on = s.up === side && Math.abs(v.x) < 0.98 && Math.abs(v.y) < 0.96;
-      pins[i].style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`; pins[i].classList.toggle('away', !on); pins[i].tabIndex = on ? 0 : -1;
+      const [x, y] = i === at ? tag : spot(s.at), on = s.up === side && x > w * 0.01 && x < w * 0.99 && y > h * 0.02 && y < h * 0.98;
+      pins[i].style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;       // not "transform": shrinking a number would move it as well
+      pins[i].classList.toggle('away', !on); pins[i].tabIndex = on ? 0 : -1;
     });
   };
-  let seen = true, last = performance.now(), glow = 0;
+  let seen = true, last = performance.now();
   function frame(t) {
     if (!seen) return;
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     let moving = step(t);
     if (controls.update(dt)) moving = true;
-    const want = at >= 0 && !tween && (WIDE[stops[at].id] || 1) < 1.6 ? 1 : 0;   // no ring where the part fills the view
-    if (Math.abs(want - glow) > 0.005) { glow += (want - glow) * (1 - Math.exp(-dt * 7)); ring.material.opacity = glow * 0.95; ring.scale.setScalar(1 + (1 - glow) * 0.7); moving = true; }
     if (moving || needs) { needs = false; renderer.render(scene, camera); place(); }
   }
   new ResizeObserver(size).observe(stage);

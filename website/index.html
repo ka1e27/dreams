@@ -19,10 +19,10 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Figtree:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=9ea177e7">
+<link rel="stylesheet" href="styles.css?v=4deeb067">
 <link rel="preload" as="image" type="image/webp" imagesrcset="img/hero-blob-800.webp 800w, img/hero-blob-1200.webp 1200w" imagesizes="(max-width: 1020px) 90vw, 520px" fetchpriority="high">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<noscript><style>.sv-side { display: none; }</style></noscript>
+<noscript><style>.sv-side, .sv-places, .sv-zoom, .sv-wait { display: none !important; }</style></noscript>
 </head>
 <body data-page="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -65,18 +65,33 @@
     </div>
   </section>
 
-  <!-- Run a survey: survey.js draws the pond. The words and buttons sit over its empty corners -->
+  <!-- Map a real pond: survey.js draws the water, its bottom and the boat over a satellite map. The words and buttons sit over the map's edges -->
   <section class="survey" id="try" aria-labelledby="try-h" data-layer="depth" data-nav="Map a pond">
     <div class="sv-top">
       <div class="wrap sv-head">
-        <h2 id="try-h">Map a pond yourself.</h2>
-        <p>Tap the water and the boat drives there, reading depth and temperature on the way. The bottom shows up where it's been.</p>
+        <div class="sv-words">
+          <h2 id="try-h">Map a pond yourself.</h2>
+          <p>Tap the water to lay a path. The boat drives it, reading depth and temperature, and the pond's bottom shows up behind it.<span class="sv-touch"> Two fingers move the map.</span></p>
+        </div>
+        <div class="sv-places">
+          <div class="sv-seg" role="group" aria-label="Which water to map"><button type="button" data-sv-place="walden" aria-pressed="true">Walden Pond</button><button type="button" data-sv-place="jamaica" aria-pressed="false">Jamaica Pond</button><button type="button" data-sv-place="muddy" aria-pressed="false">Muddy River</button></div>
+          <form class="sv-find" id="sv-find" role="search">
+            <input id="sv-q" type="search" placeholder="Or find any pond, lake or river" aria-label="Find any pond, lake or river" autocomplete="off" enterkeyhint="search">
+            <button type="submit" aria-label="Search"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8.6" cy="8.6" r="5.4"/><path d="m12.7 12.7 4.3 4.3"/></g></svg></button>
+            <button type="button" id="sv-near" aria-label="Use my location" title="Use my location"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="5"/><path d="M10 1.8V5m0 10v3.2M1.8 10H5m10 0h3.2"/></g><circle cx="10" cy="10" r="1.7" fill="currentColor"/></svg></button>
+          </form>
+          <ul class="sv-hits" id="sv-hits" hidden></ul>
+        </div>
       </div>
       <div class="sv-stage" id="sv-stage">
         <noscript><picture><source type="image/webp" srcset="img/survey-900.webp 900w, img/survey-1800.webp 1800w" sizes="100vw"><img class="sv-poster" src="img/survey-900.jpg" alt="" width="1800" height="1000"></picture></noscript>
-        <canvas id="sv-view" role="img" aria-label="A 3D pond seen from above. The D.R.E.A.M.S V3 boat drives across it, and the shape of the bottom appears in colour where it has been."></canvas>
+        <p class="sv-wait" aria-hidden="true">Loading the map…</p>
+        <div class="sv-map" id="sv-map"></div>
+        <canvas id="sv-view" role="img" aria-label="A real pond on a satellite map. The D.R.E.A.M.S V3 boat drives across it, and the shape of the bottom appears in colour where it has been."></canvas>
         <div class="sv-pins" id="sv-pins"></div>
         <span class="sv-deep" id="sv-deep" hidden></span>
+        <div class="sv-zoom"><button type="button" id="sv-in" aria-label="Zoom in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button type="button" id="sv-out" aria-label="Zoom out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+        <button type="button" class="sv-back" id="sv-back" hidden>Back to the boat</button>
       </div>
       <div class="wrap sv-side">
         <div class="sv-controls">
@@ -92,14 +107,17 @@
           </dl>
           <div class="sv-row">
             <div class="sv-seg" role="group" aria-label="What the map shows"><button type="button" data-sv-layer="depth" aria-pressed="true">Depth</button><button type="button" data-sv-layer="temp" aria-pressed="false">Temperature</button></div>
-            <div class="sv-seg" role="group" aria-label="View"><button type="button" data-sv-view="boat" aria-pressed="true">3D</button><button type="button" data-sv-view="map" aria-pressed="false">Map</button></div>
+            <div class="sv-seg" role="group" aria-label="View"><button type="button" data-sv-view="boat" aria-pressed="true">3D</button><button type="button" data-sv-view="map" aria-pressed="false">Flat</button></div>
           </div>
-          <div class="sv-ramp" aria-hidden="true"><i></i><span class="d">0 m</span><span class="d hi">5 m</span><span class="t">13 °C</span><span class="t hi">20 °C</span></div>
+          <div class="sv-ramp" aria-hidden="true"><i></i><span class="d">0 m</span><span class="d hi" id="sv-max">5 m</span><span class="t">13 °C</span><span class="t hi">20 °C</span></div>
         </div>
       </div>
     </div>
     <div class="wrap sv-foot">
-      <p class="sv-note">This is a simulation: the pond and its numbers are made up. The boat is our real V3 model, drawn 12 times its size and sped up 11 to 16 times.</p>
+      <div class="sv-note">
+        <p id="sv-note">This is a simulation on a real map. The shorelines are real, and so are the depths of the ponds Massachusetts has measured. Other depths, and every temperature, are made up.</p>
+        <p class="sv-credit">Satellite pictures: Esri, Maxar, Earthstar Geographics. Shorelines: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">©&nbsp;OpenStreetMap</a>, through <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> and ©&nbsp;OpenMapTiles. Depths: MassGIS (Bureau of Geographic Information), Commonwealth of Massachusetts EOTSS, and MassWildlife.</p>
+      </div>
       <ul class="sv-more">
         <li><a href="https://dreamsv1.kylegtran2007.workers.dev/" target="_blank" rel="noopener"><span class="vis" aria-hidden="true"><svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice"><defs><pattern id="g" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="rgba(28,110,158,.16)"/></pattern></defs><rect width="400" height="250" fill="#EAF4F8"/><rect width="400" height="250" fill="url(#g)"/><path d="M70 190 C 120 120, 150 160, 190 95 S 290 70, 330 140" fill="none" stroke="#D7263D" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"/><g fill="#FFFFFF" stroke="#1C6E9E" stroke-width="3"><circle cx="70" cy="190" r="9"/><circle cx="190" cy="95" r="9"/><circle cx="270" cy="88" r="9"/><circle cx="330" cy="140" r="9"/></g><g font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#1C6E9E"><text x="84" y="206">WP1</text><text x="204" y="90">WP2</text><text x="284" y="80">WP3</text><text x="344" y="156">WP4</text></g></svg></span><span><strong>V1's route planner ↗</strong><small>Set waypoints on satellite maps and see the distance, time and data.</small></span></a></li>
         <li><a href="demo/v2-dashboard/" target="_blank" rel="noopener"><span class="vis"><picture><source type="image/webp" srcset="img/v2-dashboard-1000.webp"><img src="img/v2-dashboard-1000.jpg" alt="" width="1000" height="625" loading="lazy"></picture></span><span><strong>V2's command center ↗</strong><small>The dashboard from V2's Pi 5, with a simulated boat to command.</small></span></a></li>
@@ -289,7 +307,7 @@
 
 <div id="footer"><noscript><footer class="footer"><div class="wrap"><p>Contact: <a href="mailto:DREAMSboatproject@gmail.com">DREAMSboatproject@gmail.com</a>&nbsp;· <a href="mailto:tran.kyl@northeastern.edu">Kyle Tran&nbsp;· tran.kyl@northeastern.edu</a>&nbsp;· <a href="mailto:hong.matt@northeastern.edu">Matthew Hong&nbsp;· hong.matt@northeastern.edu</a></p></div></footer></noscript></div>
 <script src="water.js?v=87b49a45" defer></script>
-<script type="module" src="survey.js?v=d2348f70"></script>
+<script type="module" src="survey.js?v=15413f98"></script>
 <script src="site.js?v=ce976120"></script>
 </body>
 </html>

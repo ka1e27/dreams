@@ -3,135 +3,110 @@
     "id": "picos",
     "label": "Two Raspberry Pi Pico 2s",
     "detail": "The real-time controllers, socketed on the underside: one runs the motors, winch and RC, the other the sensors, GPS and the pod link. Only their header holes show here.",
-    "refs": [
-      "U1",
-      "U14"
-    ],
+    "refs": [["U1", "U14"]],
     "side": "bottom",
     "x": 0.7661,
-    "y": 0.7104
+    "y": 0.7104,
+    "boxes": [[[72.1, 41.3, 93.2, 93.8], [93.8, 41.3, 114.9, 93.8]]]
   },
   {
     "id": "pi5",
     "label": "Raspberry Pi 5 socket",
     "detail": "The Pi plugs in here, face down on standoffs. The header carries its 5 V power, a serial link to the control Pico and a reset line for each Pico.",
-    "refs": [
-      "J12"
-    ],
+    "refs": [["J12"]],
     "side": "top",
     "x": 0.564,
-    "y": 0.4224
+    "y": 0.4224,
+    "boxes": [[[66.3, 14.9, 71.5, 65.8]]]
   },
   {
     "id": "can",
     "label": "CAN link to motor controllers",
     "detail": "TJA1051 transceiver and a 3-pin connector to the two VESC motor controllers, plus the 120 Ω terminator for this end of the bus.",
-    "refs": [
-      "U3",
-      "J3",
-      "JP1"
-    ],
+    "refs": [["U3", "J3", "R61"]],
     "side": "top",
     "x": 0.645,
-    "y": 0.1257
+    "y": 0.1257,
+    "boxes": [[[76.2, 10.0, 81.2, 14.0], [75.0, 1.0, 85.0, 6.9], [72.8, 9.1, 75.4, 19.3]]]
   },
   {
     "id": "mux",
     "label": "I²C sensor multiplexer",
     "detail": "TCA9548A splits one I²C bus into 8 channels: IMU, accelerometer, light sensor, two humidity sensors, power monitors, GPS compass.",
-    "refs": [
-      "U2",
-      "J4"
-    ],
+    "refs": [["U2"]],
     "side": "top",
     "x": 0.6634,
-    "y": 0.5759
+    "y": 0.5759,
+    "boxes": [[[78.8, 51.0, 83.2, 59.0]]]
   },
   {
     "id": "pod-link",
     "label": "Sensor-pod link (RS-485)",
     "detail": "SN65HVD1780 transceiver and a 5-pin connector for the tether to the water-sensing pod. The same cable carries 15 V to power the pod.",
-    "refs": [
-      "U13",
-      "J2"
-    ],
+    "refs": [["U13", "J2"]],
     "side": "top",
     "x": 0.9094,
-    "y": 0.1644
+    "y": 0.1644,
+    "boxes": [[[108.5, 13.7, 113.5, 17.7], [98.7, 1.0, 113.7, 6.9]]]
   },
   {
     "id": "gps",
     "label": "GPS connector",
     "detail": "6-pin cable socket for the u-blox M10 GPS module: serial data plus the I²C lines of its built-in compass.",
-    "refs": [
-      "J1"
-    ],
+    "refs": [["J1"]],
     "side": "top",
     "x": 0.9699,
-    "y": 0.2539
+    "y": 0.2539,
+    "boxes": [[[115.5, 15.5, 121.3, 33.0]]]
   },
   {
     "id": "sbus",
     "label": "RC receiver input (SBUS)",
     "detail": "3-pin socket for the radio-control receiver, the manual override. Its 5 V supply has its own resettable fuse.",
-    "refs": [
-      "J7",
-      "F3"
-    ],
+    "refs": [["J7"], ["F3"]],
     "side": "top",
     "x": 0.33,
-    "y": 0.9604
+    "y": 0.9604,
+    "boxes": [[[35.3, 88.8, 45.3, 94.6]], [[38.3, 79.2, 41.6, 80.8]]]
   },
   {
     "id": "power-in",
     "label": "Battery inputs",
     "detail": "Two XT60 connectors take the boat's 10S battery bus: one feed for the electronics, and one for the winch that will lower the sensor pod. A 5 V buck regulator module on the left powers the Pi and both Picos.",
-    "refs": [
-      "J13",
-      "J14",
-      "A2"
-    ],
+    "refs": [["J13", "J14"], ["A2"]],
     "side": "top",
     "x": 0.1736,
-    "y": 0.0641
+    "y": 0.0641,
+    "boxes": [[[4.4, 2.0, 20.1, 10.2], [22.3, 2.0, 38.0, 10.2]], [[14.4, 46.6, 39.9, 72.1]]]
   },
   {
     "id": "power-monitors",
     "label": "Battery monitors (INA228)",
     "detail": "Two INA228 chips with shunt resistors measure voltage and current on the electronics and winch feeds.",
-    "refs": [
-      "U10",
-      "U11",
-      "R32",
-      "R33"
-    ],
+    "refs": [["U10", "R32"], ["U11", "R33"]],
     "side": "top",
     "x": 0.1147,
-    "y": 0.2173
+    "y": 0.2173,
+    "boxes": [[[7.0, 19.4, 10.1, 22.6], [5.8, 13.6, 12.2, 16.8]], [[17.9, 18.9, 21.1, 22.1], [22.7, 13.8, 29.1, 17.1]]]
   },
   {
     "id": "winch-kill",
     "label": "Winch safety cut-off",
     "detail": "A P-channel MOSFET switches power to the winch controller and fails safe: if the control Pico resets or loses power, the winch is off. The first tests don't use the winch.",
-    "refs": [
-      "Q1",
-      "Q2",
-      "D9"
-    ],
+    "refs": [["Q1"]],
     "side": "top",
     "x": 0.3845,
-    "y": 0.1837
+    "y": 0.1837,
+    "boxes": [[[44.7, 12.5, 49.2, 22.6]]]
   },
   {
     "id": "backup",
     "label": "Backup battery input",
     "detail": "An optional small 4S battery plugs in at the board's left edge. If the main packs go off, it keeps the Pi, both Picos and the radios running.",
-    "refs": [
-      "J18",
-      "D13"
-    ],
+    "refs": [["J18"]],
     "side": "top",
     "x": 0.0417,
-    "y": 0.5034
+    "y": 0.5034,
+    "boxes": [[[0.8, 44.1, 9.4, 52.1]]]
   }
 ]
