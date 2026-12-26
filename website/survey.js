@@ -628,7 +628,8 @@ async function start() {
     try {
       const all = await (await get(`${SEARCH}?${new URLSearchParams({ q: text, format: 'jsonv2', limit: 15, 'accept-language': 'en' })}`)).json(); if (id !== job) return;
       const wet = (h) => ['water', 'waterway'].includes(h.category) || (h.category === 'natural' && ['water', 'bay', 'strait', 'spring'].includes(h.type)) || (h.category === 'landuse' && ['reservoir', 'basin'].includes(h.type));
-      const list = [...all.filter(wet), ...all.filter(h => !wet(h))].slice(0, 5);
+      const words = (h) => h.display_name.split(', ').slice(0, 4).join(', '), water = all.filter(wet), shown = new Set(water.map(words));
+      const list = [...water, ...all.filter(h => !wet(h) && !shown.has(words(h)))].slice(0, 5);      // a park named after its pond reads the same as the pond, so it's left out
       if (!list.length) return say(`Nothing found for “${text}”. Try the town as well.`);
       hits.replaceChildren(...list.map(h => {
         const li = document.createElement('li'), b = document.createElement('button'), [name, ...rest] = h.display_name.split(', '); b.type = 'button';
