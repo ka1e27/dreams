@@ -11,7 +11,7 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[1]
 MEDIA = ("media/boat-v3.glb", "media/drive.glb", "media/boat-lite.glb", "media/boat-v3-poster.webp", "media/boat-v3-poster.png",
-         "media/v3-carrier.glb", "media/v3-carrier-callouts.json", "img/hero-water-mask.png")
+         "media/v3-carrier.glb", "media/v3-carrier-callouts.json", "media/ponds.json", "img/hero-water-mask.png")
 SCRIPTS = sorted(SITE.glob("*.js"))
 PAGES = sorted(SITE.glob("*.html"))
 TEMPLATE = SITE / "tools" / "build-log.template.html"
